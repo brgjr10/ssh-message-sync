@@ -2,7 +2,7 @@
 Type=Application
 Name=SMS Viewer
 Comment=View SMS conversations from iOS notifications
-Exec=sms-viewer
+Exec=python3 sms-viewer-source
 Icon=sms-viewer
 Terminal=false
 Categories=Utility;Network;
