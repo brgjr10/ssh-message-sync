@@ -22,8 +22,7 @@ displays them in a desktop viewer.
   - `sms-viewer.bin` — packaged PyInstaller binary
   - `sms-viewer` — launcher shell script
   - `install.sh` — installs the binary, launcher, desktop entry, and icon
-  - `sms-viewer.desktop` — application menu entry
-  - `sms-notify/logs/2026-12.log` — sample message log
+- `sms-viewer.desktop` — application menu entry
 
 ## Setup the SSH Receiver
 
@@ -75,8 +74,66 @@ repo; do not commit `*.bak`/`*.pre` backups).
 
 ## Manage contacts
 
+Contacts live in `~/.config/sms-notify/contacts.json` as a
+phone-number → name map:
+
 ```
 ./sms-contact-manager.sh add <phone> <name>
 ./sms-contact-manager.sh list
 ./sms-contact-manager.sh show <phone>
 ```
+
+### Import contacts from iCloud
+
+Apple doesn't offer a direct iCloud contacts export on the web, so you
+export via the Contacts app on macOS:
+
+1. Open **Contacts** on your Mac.
+2. Select the contacts you want (or `Cmd+A` for all).
+3. **File → Export → Export vCard…** → save as `contacts.vcf`.
+4. Convert the vCard to the JSON the contact manager expects. Run this
+   Python snippet, adjusting `vcf_path` to your exported file:
+
+```python
+import json, re
+
+vcf_path = "contacts.vcf"
+out = {}
+
+with open(vcf_path, encoding="utf-8") as f:
+    blocks = f.read().split("BEGIN:VCARD")
+
+for block in blocks:
+    name_match = re.search(r"FN:(.*)", block)
+    tel_match  = re.search(r"TEL[^:]*:(.*)", block)
+    if not name_match or not tel_match:
+        continue
+    name = name_match.group(1).strip()
+    # Keep only digits, strip a leading +1 country code
+    digits = re.sub(r"\D", "", tel_match.group(1))
+    if digits.startswith("1") and len(digits) == 11:
+        digits = digits[1:]
+    if digits and name:
+        out[digits] = name
+
+with open("contacts.json", "w", encoding="utf-8") as f:
+    json.dump(out, f, indent=2)
+```
+
+5. Drop the resulting `contacts.json` into
+   `~/.config/sms-notify/contacts.json` (create the folder if needed):
+
+```bash
+mkdir -p ~/.config/sms-notify
+cp contacts.json ~/.config/sms-notify/contacts.json
+```
+
+6. Verify it loaded:
+
+```bash
+./sms-contact-manager.sh list
+```
+
+Phone numbers are normalized the same way in `sms-notify.sh` (digits only,
+leading `1` stripped), so a contact saved as `+1 (555) 123-4567` matches an
+incoming `5551234567`.
