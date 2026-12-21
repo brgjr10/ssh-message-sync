@@ -22,7 +22,7 @@ cp main.py "$INSTALL_DIR/sms-viewer-source"
 chmod +x "$INSTALL_DIR/sms-viewer-source"
 
 # Copy desktop file (points at the PySide6 source via python3)
-sed "s|Exec=python3 sms-viewer-source|Exec=python3 $INSTALL_DIR/sms-viewer-source|" sms-viewer.desktop > "$DESKTOP_DIR/sms-viewer.desktop"
+sed "s|Exec=/usr/bin/python3 sms-viewer-source|Exec=/usr/bin/python3 $INSTALL_DIR/sms-viewer-source|" sms-viewer.desktop > "$DESKTOP_DIR/sms-viewer.desktop"
 
 # Create simple icon
 cat > "$ICON_DIR/sms-viewer.svg" << 'EOF'
