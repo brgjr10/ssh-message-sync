@@ -311,6 +311,7 @@ class iMessageClone(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    app.setApplicationName("sms-viewer")
     app.setFont(QFont("Inter", 11))
     window = iMessageClone()
     window.show()
