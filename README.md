@@ -35,6 +35,11 @@ sender and message as the first two arguments:
 ./sms-notify.sh "<base64 sender>" "<base64 message>"
 ```
 
+| Shortcut | Continued |
+| :---: | :---: |
+| <img width="660" height="1434" alt="IMG_6327" src="https://github.com/user-attachments/assets/dc96d7ee-3e68-4757-8dd9-6306672a873b" /> | <img width="660" height="1434" alt="IMG_6328" src="https://github.com/user-attachments/assets/927cd55d-51f9-4d2e-ae68-382c1e1d7ee0" /> |
+
+
 ## Install the viewer
 
 From the repo directory:
