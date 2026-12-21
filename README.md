@@ -1,4 +1,5 @@
 # ssh-message-sync
+<img width="120" height="140" alt="image" src="https://github.com/user-attachments/assets/d32eac6e-7b00-4eee-9009-2381c1dd9c36" />
 
 SMS app that receives messages over SSH, posts them to a dated log file, and
 displays them in a desktop viewer.
