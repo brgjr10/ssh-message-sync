@@ -1,4 +1,4 @@
 #!/bin/bash
-# SMS Viewer Launcher
+# SMS Viewer Launcher — runs the PySide6 source UI
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec "$DIR/sms-viewer.bin" "$@"
+exec /usr/bin/python3 "$DIR/sms-viewer-source" "$@"

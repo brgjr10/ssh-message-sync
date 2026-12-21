@@ -9,20 +9,16 @@ ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
 
 mkdir -p "$INSTALL_DIR" "$DESKTOP_DIR" "$ICON_DIR"
 
-# Copy packaged binary (used by the desktop shortcut)
-cp sms-viewer.bin "$INSTALL_DIR/sms-viewer"
+# Copy launcher wrapper (runs PySide6 source as sms-viewer)
+cp sms-viewer "$INSTALL_DIR/sms-viewer"
 chmod +x "$INSTALL_DIR/sms-viewer"
-
-# Copy launcher wrapper (for PATH)
-cp sms-viewer "$INSTALL_DIR/sms-viewer-launcher"
-chmod +x "$INSTALL_DIR/sms-viewer-launcher"
 
 # Copy source (run from source with: python3 sms-viewer-source)
 cp main.py "$INSTALL_DIR/sms-viewer-source"
 chmod +x "$INSTALL_DIR/sms-viewer-source"
 
-# Copy desktop file (points at the PySide6 source via python3)
-sed "s|Exec=/usr/bin/python3 sms-viewer-source|Exec=/usr/bin/python3 $INSTALL_DIR/sms-viewer-source|" sms-viewer.desktop > "$DESKTOP_DIR/sms-viewer.desktop"
+# Copy desktop file (points at the PySide6 source via sms-viewer wrapper)
+sed "s|Exec=sms-viewer|Exec=$INSTALL_DIR/sms-viewer|" sms-viewer.desktop > "$DESKTOP_DIR/sms-viewer.desktop"
 
 # Create simple icon
 cat > "$ICON_DIR/sms-viewer.svg" << 'EOF'
