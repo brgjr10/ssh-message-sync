@@ -3,6 +3,8 @@
 SMS app that receives messages over SSH, posts them to a dated log file, and
 displays them in a desktop viewer.
 
+<img width="765" height="674" alt="image" src="https://github.com/user-attachments/assets/359cfa7d-0246-4101-9f06-5d114ebdd5ee" />
+
 ## Contents
 
 - `sms-notify.sh` — SSH message receiver. Decodes the Base64 sender/message,
