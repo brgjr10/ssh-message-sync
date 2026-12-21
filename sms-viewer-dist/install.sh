@@ -42,6 +42,10 @@ EOF
 update-desktop-database "$DESKTOP_DIR" 2>/dev/null || true
 gtk-update-icon-cache "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
 
+# Mark desktop file trusted and executable so GNOME launches it
+chmod +x "$DESKTOP_DIR/sms-viewer.desktop"
+gio set "$DESKTOP_DIR/sms-viewer.desktop" metadata::trusted true 2>/dev/null || true
+
 echo "SMS Viewer installed!"
 echo "Run 'sms-viewer' from terminal or find it in your application menu."
 echo "Run from source: python3 sms-viewer-source"
