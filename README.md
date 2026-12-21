@@ -4,9 +4,17 @@
 SMS app that receives messages over SSH, posts them to a dated log file, and
 displays them in a desktop viewer.
 
-| V1 | V2 |
-| :---: | :---: |
-| <img width="765" height="674" alt="image" src="https://github.com/user-attachments/assets/359cfa7d-0246-4101-9f06-5d114ebdd5ee" /> | <img width="622" height="613" alt="image" src="https://github.com/user-attachments/assets/d28b6ca7-1d09-44b2-8b3f-57a57bbfbcbd" /> |
+### V2
+<details open>
+  <summary>Hide</summary>
+  <img width="622" height="613" alt="image" src="https://github.com/user-attachments/assets/d28b6ca7-1d09-44b2-8b3f-57a57bbfbcbd" />
+</details>
+
+### V1
+<details>
+  <summary>View</summary>
+  <img width="765" height="674" alt="image" src="https://github.com/user-attachments/assets/359cfa7d-0246-4101-9f06-5d114ebdd5ee" />
+</details>
 
 ## Contents
 
@@ -24,13 +32,11 @@ displays them in a desktop viewer.
   - `install.sh` — installs the binary, launcher, desktop entry, and icon
 - `sms-viewer.desktop` — application menu entry
 
-## Setup the SSH Receiver
+## Setup SSH
 
-<img width="1632" height="2112" alt="IMG_6329" src="https://github.com/user-attachments/assets/7e7434e7-f495-4bd6-8094-90f1d25fe67e" />
-
-## Setup the SSH Sender
-
-<img width="1632" height="2112" alt="IMG_6330" src="https://github.com/user-attachments/assets/0fd41323-0a22-402f-9b05-0504a9600156" />
+| Receiver |  Sender |
+| :---: | :---: |
+| <img width="1632" height="2112" alt="IMG_6329" src="https://github.com/user-attachments/assets/7e7434e7-f495-4bd6-8094-90f1d25fe67e" /> | <img width="1632" height="2112" alt="IMG_6330" src="https://github.com/user-attachments/assets/0fd41323-0a22-402f-9b05-0504a9600156" /> |
 
 Point your SSH/SMS forwarding at `sms-notify.sh`, passing the Base64-encoded
 sender and message as the first two arguments:
