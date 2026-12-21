@@ -4,11 +4,11 @@ import re
 import glob
 from datetime import datetime
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QFontMetrics
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QListWidget, QListWidgetItem, QLabel, QLineEdit, QPushButton,
-    QScrollArea, QFrame, QSplitter
+    QScrollArea, QFrame, QSplitter, QSizePolicy
 )
 
 LOG_DIR = os.path.expanduser("~/.local/share/sms-notify/logs")
@@ -112,28 +112,56 @@ class MessageBubble(QFrame):
             layout.addStretch()
 
 
+class ElidedLabel(QLabel):
+    def __init__(self, text="", parent=None):
+        super().__init__(text, parent)
+        self._full_text = text
+        self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+
+    def setText(self, text):
+        self._full_text = text
+        self._update_elided()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._update_elided()
+
+    def _update_elided(self):
+        metrics = QFontMetrics(self.font())
+        elided = metrics.elidedText(self._full_text, Qt.ElideRight, self.width())
+        super().setText(elided)
+
+
 class ConversationItem(QWidget):
     def __init__(self, name, preview, time_str, date_str):
         super().__init__()
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setStyleSheet("background: transparent;")
+
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(12, 8, 12, 8)
+        layout.setContentsMargins(12, 8, 14, 8)
         layout.setSpacing(4)
 
         top_row = QHBoxLayout()
-        name_lbl = QLabel(name)
-        name_lbl.setStyleSheet("font-weight: 600; font-size: 14px; color: #FFFFFF;")
+        top_row.setSpacing(6)
+
+        name_lbl = ElidedLabel(name)
+        name_lbl.setStyleSheet("font-weight: 600; font-size: 14px; color: #FFFFFF; background: transparent;")
+
         time_lbl = QLabel(time_str)
-        time_lbl.setStyleSheet("font-size: 12px; color: #8E8E93;")
+        time_lbl.setStyleSheet("font-size: 12px; color: #D1D1D6; background: transparent;")
+        time_lbl.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
+
         date_lbl = QLabel(date_str)
-        date_lbl.setStyleSheet("font-size: 11px; color: #6E6E73;")
-        top_row.addWidget(name_lbl)
-        top_row.addStretch()
+        date_lbl.setStyleSheet("font-size: 11px; color: #AEAEB2; background: transparent;")
+        date_lbl.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
+
+        top_row.addWidget(name_lbl, 1)
         top_row.addWidget(time_lbl)
         top_row.addWidget(date_lbl)
 
-        preview_lbl = QLabel(preview)
-        preview_lbl.setStyleSheet("font-size: 13px; color: #98989D;")
-        preview_lbl.setWordWrap(False)
+        preview_lbl = ElidedLabel(preview)
+        preview_lbl.setStyleSheet("font-size: 13px; color: #D1D1D6; background: transparent;")
 
         layout.addLayout(top_row)
         layout.addWidget(preview_lbl)
@@ -173,6 +201,7 @@ class iMessageClone(QMainWindow):
         side_layout.addWidget(search_bar)
 
         self.contact_list = QListWidget()
+        self.contact_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.contact_list.setStyleSheet("""
             QListWidget {
                 border: none;
@@ -182,12 +211,26 @@ class iMessageClone(QMainWindow):
             QListWidget::item {
                 border-radius: 10px;
                 margin-bottom: 4px;
+                margin-right: 4px;
             }
             QListWidget::item:selected {
                 background-color: #0A84FF;
             }
             QListWidget::item:hover:!selected {
                 background-color: #242426;
+            }
+            QScrollBar:vertical {
+                background: transparent;
+                width: 6px;
+                margin: 2px 0px 2px 0px;
+            }
+            QScrollBar::handle:vertical {
+                background: #3A3A3C;
+                border-radius: 3px;
+                min-height: 24px;
+            }
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+                height: 0px;
             }
         """)
         self.contact_list.currentItemChanged.connect(self.on_contact_changed)
@@ -271,10 +314,10 @@ class iMessageClone(QMainWindow):
         self.contact_list.clear()
         for contact, messages in self.conversations.items():
             last = messages[-1]
-            preview = last["message"][:60]
+            preview = " ".join(last["message"].splitlines())
             item = QListWidgetItem(self.contact_list)
             widget = ConversationItem(contact, preview, last["time_str"], last["date_str"])
-            item.setSizeHint(QSize(0, 72))
+            item.setSizeHint(QSize(0, 68))
             item.setData(Qt.UserRole, contact)
             self.contact_list.addItem(item)
             self.contact_list.setItemWidget(item, widget)
