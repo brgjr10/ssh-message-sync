@@ -20,6 +20,21 @@ displays them in a desktop viewer.
   - `sms-viewer.desktop` — application menu entry
   - `sms-notify/logs/2026-12.log` — sample message log
 
+## Setup the SSH Receiver
+
+<img width="1632" height="2112" alt="IMG_6329" src="https://github.com/user-attachments/assets/7e7434e7-f495-4bd6-8094-90f1d25fe67e" />
+
+## Setup the SSH Sender
+
+<img width="1632" height="2112" alt="IMG_6330" src="https://github.com/user-attachments/assets/0fd41323-0a22-402f-9b05-0504a9600156" />
+
+Point your SSH/SMS forwarding at `sms-notify.sh`, passing the Base64-encoded
+sender and message as the first two arguments:
+
+```
+./sms-notify.sh "<base64 sender>" "<base64 message>"
+```
+
 ## Install the viewer
 
 From the repo directory:
@@ -30,14 +45,6 @@ From the repo directory:
 
 Then run `sms-viewer` from your terminal or application menu.
 
-## Receive SMS over SSH
-
-Point your SSH/SMS forwarding at `sms-notify.sh`, passing the Base64-encoded
-sender and message as the first two arguments:
-
-```
-./sms-notify.sh "<base64 sender>" "<base64 message>"
-```
 
 ## Manage contacts
 
