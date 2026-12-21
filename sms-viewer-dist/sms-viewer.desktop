@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SMS Viewer
+Comment=View SMS conversations from iOS notifications
+Exec=sms-viewer
+Icon=sms-viewer
+Terminal=false
+Categories=Utility;Network;
+StartupNotify=true

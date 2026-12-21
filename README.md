@@ -1,1 +1,48 @@
 # ssh-message-sync
+
+SMS app that receives messages over SSH, posts them to a dated log file, and
+displays them in a desktop viewer.
+
+## Contents
+
+- `sms-notify.sh` — SSH message receiver. Decodes the Base64 sender/message,
+  normalizes the phone number, looks up the contact name, appends the message
+  to `~/.local/share/sms-notify/logs/YYYY-MM.log`, and fires a desktop
+  notification.
+- `sms-contact-manager.sh` — Contact manager (`add`/`remove`/`list`/`show`)
+  backed by `~/.config/sms-notify/contacts.json`.
+- `sms-viewer.spec` — PyInstaller spec that builds the `sms-viewer` binary
+  from `sms-viewer/main.py`.
+- `sms-viewer-dist/` — Built viewer distribution:
+  - `sms-viewer.bin` — packaged PyInstaller binary
+  - `sms-viewer` — launcher shell script
+  - `install.sh` — installs the binary, launcher, desktop entry, and icon
+  - `sms-viewer.desktop` — application menu entry
+  - `sms-notify/logs/2026-12.log` — sample message log
+
+## Install the viewer
+
+From the repo directory:
+
+```
+./sms-viewer-dist/install.sh
+```
+
+Then run `sms-viewer` from your terminal or application menu.
+
+## Receive SMS over SSH
+
+Point your SSH/SMS forwarding at `sms-notify.sh`, passing the Base64-encoded
+sender and message as the first two arguments:
+
+```
+./sms-notify.sh "<base64 sender>" "<base64 message>"
+```
+
+## Manage contacts
+
+```
+./sms-contact-manager.sh add <phone> <name>
+./sms-contact-manager.sh list
+./sms-contact-manager.sh show <phone>
+```

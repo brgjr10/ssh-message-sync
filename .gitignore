@@ -1,0 +1,17 @@
+# Backups / pre-release builds (not the shipped binary)
+*.bak
+*.pre
+*.bug2-pre
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+~*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
