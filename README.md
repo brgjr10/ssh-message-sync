@@ -85,12 +85,11 @@ phone-number → name map:
 
 ### Import contacts from iCloud
 
-Apple doesn't offer a direct iCloud contacts export on the web, so you
-export via the Contacts app on macOS:
+On iCloud.com:
 
-1. Open **Contacts** on your Mac.
-2. Select the contacts you want (or `Cmd+A` for all).
-3. **File → Export → Export vCard…** → save as `contacts.vcf`.
+1. Go to **icloud.com/contacts** and sign in.
+2. Select the contacts you want (Ctrl/Cmd+A for all).
+3. Click the **gear icon** (bottom left) → **Export vCard…** → save as `contacts.vcf`.
 4. Convert the vCard to the JSON the contact manager expects. Run this
    Python snippet, adjusting `vcf_path` to your exported file:
 
