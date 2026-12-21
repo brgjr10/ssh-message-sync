@@ -9,15 +9,19 @@ ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
 
 mkdir -p "$INSTALL_DIR" "$DESKTOP_DIR" "$ICON_DIR"
 
-# Copy binary
+# Copy packaged binary (used by the desktop shortcut)
 cp sms-viewer.bin "$INSTALL_DIR/sms-viewer"
 chmod +x "$INSTALL_DIR/sms-viewer"
 
-# Copy launcher (for PATH)
+# Copy launcher wrapper (for PATH)
 cp sms-viewer "$INSTALL_DIR/sms-viewer-launcher"
 chmod +x "$INSTALL_DIR/sms-viewer-launcher"
 
-# Copy desktop file
+# Copy source (run from source with: python3 sms-viewer-source)
+cp main.py "$INSTALL_DIR/sms-viewer-source"
+chmod +x "$INSTALL_DIR/sms-viewer-source"
+
+# Copy desktop file (points at the packaged binary)
 sed "s|Exec=sms-viewer|Exec=$INSTALL_DIR/sms-viewer|" sms-viewer.desktop > "$DESKTOP_DIR/sms-viewer.desktop"
 
 # Create simple icon
@@ -40,3 +44,4 @@ gtk-update-icon-cache "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
 
 echo "SMS Viewer installed!"
 echo "Run 'sms-viewer' from terminal or find it in your application menu."
+echo "Run from source: python3 sms-viewer-source"
