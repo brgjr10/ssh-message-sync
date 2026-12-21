@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QFont, QFontMetrics
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
-    QListWidget, QListWidgetItem, QLabel, QLineEdit, QPushButton,
+    QListWidget, QListWidgetItem, QLabel, QLineEdit,
     QScrollArea, QFrame, QSplitter, QSizePolicy
 )
 
@@ -183,7 +183,7 @@ class iMessageClone(QMainWindow):
         sidebar.setMaximumWidth(380)
         sidebar.setStyleSheet("background-color: #161618;")
         side_layout = QVBoxLayout(sidebar)
-        side_layout.setContentsMargins(10, 12, 10, 10)
+        side_layout.setContentsMargins(10, 52, 10, 10)
         side_layout.setSpacing(10)
 
         search_bar = QLineEdit()
@@ -261,43 +261,6 @@ class iMessageClone(QMainWindow):
         self.scroll.setWidget(self.msg_container)
         chat_layout.addWidget(self.scroll)
 
-        input_bar = QFrame()
-        input_bar.setStyleSheet("background-color: #1C1C1E; padding: 8px 12px;")
-        input_layout = QHBoxLayout(input_bar)
-        input_layout.setContentsMargins(8, 6, 8, 6)
-
-        self.msg_input = QLineEdit()
-        self.msg_input.setPlaceholderText("iMessage")
-        self.msg_input.returnPressed.connect(self.send_message)
-        self.msg_input.setStyleSheet("""
-            QLineEdit {
-                background-color: #1C1C1E;
-                border: 1px solid #3A3A3C;
-                border-radius: 18px;
-                padding: 8px 16px;
-                color: #FFFFFF;
-                font-size: 13px;
-            }
-        """)
-
-        send_btn = QPushButton("↑")
-        send_btn.setFixedSize(32, 32)
-        send_btn.clicked.connect(self.send_message)
-        send_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #0A84FF;
-                color: #FFFFFF;
-                border-radius: 16px;
-                font-weight: bold;
-                font-size: 16px;
-            }
-            QPushButton:hover { background-color: #0070E0; }
-        """)
-
-        input_layout.addWidget(self.msg_input)
-        input_layout.addWidget(send_btn)
-        chat_layout.addWidget(input_bar)
-
         splitter.addWidget(sidebar)
         splitter.addWidget(chat_area)
         splitter.setStretchFactor(1, 1)
@@ -327,7 +290,7 @@ class iMessageClone(QMainWindow):
             return
         contact = current.data(Qt.UserRole)
         self.current_contact = contact
-        self.header_title.setText(f"To: {contact}")
+        self.header_title.setText(f"From: {contact}")
         self.clear_messages()
         for msg in self.conversations.get(contact, []):
             self.add_message(msg["message"], msg["time_str"], is_me=False)
@@ -344,14 +307,6 @@ class iMessageClone(QMainWindow):
         QApplication.processEvents()
         bar = self.scroll.verticalScrollBar()
         bar.setValue(bar.maximum())
-
-    def send_message(self):
-        text = self.msg_input.text().strip()
-        if not text:
-            return
-        now = datetime.now()
-        self.add_message(text, now.strftime("%-I:%M %p"), is_me=True)
-        self.msg_input.clear()
 
 
 if __name__ == "__main__":
