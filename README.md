@@ -3,7 +3,9 @@
 SMS app that receives messages over SSH, posts them to a dated log file, and
 displays them in a desktop viewer.
 
-<img width="765" height="674" alt="image" src="https://github.com/user-attachments/assets/359cfa7d-0246-4101-9f06-5d114ebdd5ee" />
+| V1 | V2 |
+| :---: | :---: |
+| <img width="765" height="674" alt="image" src="https://github.com/user-attachments/assets/359cfa7d-0246-4101-9f06-5d114ebdd5ee" /> | <img width="622" height="613" alt="image" src="https://github.com/user-attachments/assets/d28b6ca7-1d09-44b2-8b3f-57a57bbfbcbd" /> |
 
 ## Contents
 
