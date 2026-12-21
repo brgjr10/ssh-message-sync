@@ -6,9 +6,9 @@ export DISPLAY=:0
 export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
 
 # Configuration
-CONTACTS_FILE="/home/brgjr10/.config/sms-notify/contacts.json"
-LOG_DIR="/home/brgjr10/.local/share/sms-notify/logs"
-LAST_CONTACT_FILE="/home/brgjr10/.local/share/sms-notify/last-contact"
+CONTACTS_FILE="$HOME/.config/sms-notify/contacts.json"
+LOG_DIR="$HOME/.local/share/sms-notify/logs"
+LAST_CONTACT_FILE="$HOME/.local/share/sms-notify/last-contact"
 mkdir -p "$(dirname "$CONTACTS_FILE")"
 mkdir -p "$LOG_DIR"
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Contact manager for sms-notify
 
-CONTACTS_FILE="/home/brgjr10/.config/sms-notify/contacts.json"
+CONTACTS_FILE="$HOME/.config/sms-notify/contacts.json"
 mkdir -p "$(dirname "$CONTACTS_FILE")"
 [[ -f "$CONTACTS_FILE" ]] || echo '{}' > "$CONTACTS_FILE"
 
