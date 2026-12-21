@@ -4,7 +4,7 @@ import re
 import glob
 from datetime import datetime
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QFont, QFontMetrics
+from PySide6.QtGui import QFont, QFontMetrics, QGuiApplication, QIcon
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QListWidget, QListWidgetItem, QLabel, QLineEdit,
@@ -170,8 +170,9 @@ class ConversationItem(QWidget):
 class iMessageClone(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Messages")
+        self.setWindowTitle("SMS Viewer")
         self.resize(900, 620)
+        self.setWindowIcon(QIcon.fromTheme("sms-viewer"))
         self.setStyleSheet("background-color: #1C1C1E; color: #FFFFFF;")
 
         splitter = QSplitter(Qt.Horizontal)
@@ -183,7 +184,7 @@ class iMessageClone(QMainWindow):
         sidebar.setMaximumWidth(380)
         sidebar.setStyleSheet("background-color: #161618;")
         side_layout = QVBoxLayout(sidebar)
-        side_layout.setContentsMargins(10, 52, 10, 10)
+        side_layout.setContentsMargins(10, 8, 10, 10)
         side_layout.setSpacing(10)
 
         search_bar = QLineEdit()
@@ -310,9 +311,12 @@ class iMessageClone(QMainWindow):
 
 
 if __name__ == "__main__":
+    QGuiApplication.setDesktopFileName("sms-viewer.desktop")
     app = QApplication(sys.argv)
     app.setApplicationName("sms-viewer")
+    app.setWindowIcon(QIcon.fromTheme("sms-viewer"))
     app.setFont(QFont("Inter", 11))
     window = iMessageClone()
+    window.setWindowTitle("SMS Viewer")
     window.show()
     sys.exit(app.exec())
