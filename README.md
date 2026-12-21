@@ -52,6 +52,23 @@ From the repo directory:
 
 Then run `sms-viewer` from your terminal or application menu.
 
+## Run from source
+
+```
+pip install PySide6
+python sms-viewer/main.py
+```
+
+## Rebuild the binary
+
+```
+pip install pyinstaller
+pyinstaller sms-viewer.spec
+```
+
+The built binary appears in `sms-viewer-dist/sms-viewer.bin` (tracked in this
+repo; do not commit `*.bak`/`*.pre` backups).
+
 
 ## Manage contacts
 
