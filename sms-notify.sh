@@ -8,6 +8,7 @@ export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
 # Configuration
 CONTACTS_FILE="/home/brgjr10/.config/sms-notify/contacts.json"
 LOG_DIR="/home/brgjr10/.local/share/sms-notify/logs"
+LAST_CONTACT_FILE="/home/brgjr10/.local/share/sms-notify/last-contact"
 mkdir -p "$(dirname "$CONTACTS_FILE")"
 mkdir -p "$LOG_DIR"
 
@@ -35,5 +36,8 @@ LOG_FILE="$LOG_DIR/$(date +%Y-%m).log"
 TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
 echo "[$TIMESTAMP] From: $SENDER_NORM ($CONTACT_NAME) | $MSG" >> "$LOG_FILE"
 
-# Trigger the desktop notification
-notify-send -i mail-message-new "Text from $CONTACT_NAME" "$MSG"
+# Remember the last contacted person so the app can open to them on notification click
+echo "$CONTACT_NAME" > "$LAST_CONTACT_FILE"
+
+# Trigger the desktop notification (desktop-entry hint makes clicking it launch the app)
+notify-send -i mail-message-new --hint=desktop-entry:sms-viewer.desktop "Text from $CONTACT_NAME" "$MSG"

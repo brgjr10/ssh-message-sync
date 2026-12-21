@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 LOG_DIR = os.path.expanduser("~/.local/share/sms-notify/logs")
+LAST_CONTACT_FILE = os.path.expanduser("~/.local/share/sms-notify/last-contact")
 
 LINE_RE = re.compile(r"\[(.*?)\]\s*From:\s*([^|]+?)\s*\|\s*(.*)")
 
@@ -59,6 +60,13 @@ def load_messages():
     for key in conversations:
         conversations[key].sort(key=lambda m: m["timestamp"])
     return conversations
+
+
+def get_last_contact():
+    if os.path.isfile(LAST_CONTACT_FILE):
+        with open(LAST_CONTACT_FILE, "r", encoding="utf-8") as f:
+            return f.read().strip() or None
+    return None
 
 
 class MessageBubble(QFrame):
@@ -168,12 +176,13 @@ class ConversationItem(QWidget):
 
 
 class iMessageClone(QMainWindow):
-    def __init__(self):
+    def __init__(self, initial_contact=None):
         super().__init__()
         self.setWindowTitle("SMS Viewer")
         self.resize(900, 620)
         self.setWindowIcon(QIcon.fromTheme("sms-viewer"))
         self.setStyleSheet("background-color: #1C1C1E; color: #FFFFFF;")
+        self.initial_contact = initial_contact
 
         splitter = QSplitter(Qt.Horizontal)
         splitter.setHandleWidth(1)
@@ -274,6 +283,16 @@ class iMessageClone(QMainWindow):
         if self.contact_list.count() > 0:
             self.contact_list.setCurrentRow(0)
 
+        if self.initial_contact:
+            self.select_contact(self.initial_contact)
+
+    def select_contact(self, contact):
+        for i in range(self.contact_list.count()):
+            item = self.contact_list.item(i)
+            if item.data(Qt.UserRole) == contact:
+                self.contact_list.setCurrentItem(item)
+                return
+
     def populate_sidebar(self):
         self.contact_list.clear()
         for contact, messages in self.conversations.items():
@@ -311,12 +330,20 @@ class iMessageClone(QMainWindow):
 
 
 if __name__ == "__main__":
+    contact_arg = None
+    if "--contact" in sys.argv:
+        idx = sys.argv.index("--contact")
+        if idx + 1 < len(sys.argv):
+            contact_arg = sys.argv[idx + 1]
+    if contact_arg is None:
+        contact_arg = get_last_contact()
+
     QGuiApplication.setDesktopFileName("sms-viewer.desktop")
     app = QApplication(sys.argv)
     app.setApplicationName("sms-viewer")
     app.setWindowIcon(QIcon.fromTheme("sms-viewer"))
     app.setFont(QFont("Inter", 11))
-    window = iMessageClone()
+    window = iMessageClone(initial_contact=contact_arg)
     window.setWindowTitle("SMS Viewer")
     window.show()
     sys.exit(app.exec())
