@@ -3,6 +3,8 @@
 
 set -e
 
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
 INSTALL_DIR="$HOME/.local/bin"
 DESKTOP_DIR="$HOME/.local/share/applications"
 ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
@@ -14,7 +16,7 @@ cp sms-viewer "$INSTALL_DIR/sms-viewer"
 chmod +x "$INSTALL_DIR/sms-viewer"
 
 # Copy source (run from source with: python3 sms-viewer-source)
-cp main.py "$INSTALL_DIR/sms-viewer-source"
+cp ../sms-viewer/main.py "$INSTALL_DIR/sms-viewer-source"
 chmod +x "$INSTALL_DIR/sms-viewer-source"
 
 # Copy desktop file (points at the PySide6 source via sms-viewer wrapper)

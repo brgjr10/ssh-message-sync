@@ -338,7 +338,7 @@ if __name__ == "__main__":
     if contact_arg is None:
         contact_arg = get_last_contact()
 
-    QGuiApplication.setDesktopFileName("sms-viewer.desktop")
+    QGuiApplication.setDesktopFileName("sms-viewer")
     app = QApplication(sys.argv)
     app.setApplicationName("sms-viewer")
     app.setWindowIcon(QIcon.fromTheme("sms-viewer"))
