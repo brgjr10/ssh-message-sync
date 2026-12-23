@@ -40,4 +40,4 @@ echo "[$TIMESTAMP] From: $SENDER_NORM ($CONTACT_NAME) | $MSG" >> "$LOG_FILE"
 echo "$CONTACT_NAME" > "$LAST_CONTACT_FILE"
 
 # Trigger the desktop notification (desktop-entry hint makes clicking it launch the app)
-notify-send -i mail-message-new --hint=desktop-entry:sms-viewer.desktop "Text from $CONTACT_NAME" "$MSG"
+notify-send -i mail-message-new --hint=string:desktop-entry:sms-viewer.desktop "Text from $CONTACT_NAME" "$MSG"
