@@ -72,7 +72,7 @@ Point your SSH/SMS forwarding at `sms-notify.sh`, passing the Base64-encoded
 sender and message as the first two arguments:
 
 ```
-./sms-notify.sh "<base64 sender>" "<base64 message>"
+./sms-notify.sh "<base64 sender>" "<base64 recipients>" "<base64 content>"
 ```
 
 | Shortcut | Continued |
