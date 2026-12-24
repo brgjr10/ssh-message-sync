@@ -14,12 +14,16 @@
 --f:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Segoe UI",sans-serif;--m:ui-monospace,"SF Mono",Menlo,monospace}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--alt:#101012;--card:#1c1c1e;--fg:#f5f5f7;--mute:#a1a1a6;--line:#38383a;--link:#2997ff;--nav:rgba(0,0,0,.72);color-scheme:dark}}
 :root[data-theme=dark]{--bg:#000;--alt:#101012;--card:#1c1c1e;--fg:#f5f5f7;--mute:#a1a1a6;--line:#38383a;--link:#2997ff;--nav:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme=light]{--bg:#fff;--alt:#f5f5f7;--card:#fff;--fg:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--link:#0066cc;--nav:rgba(255,255,255,.72);color-scheme:light}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.47 var(--f);-webkit-font-smoothing:antialiased}
 .w{max-width:1000px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);font-size:13px}
 nav .w{display:flex;gap:20px;align-items:center;min-height:48px}nav b{font-size:17px;margin-right:auto;white-space:nowrap}nav a{color:var(--fg)}
-@media(max-width:560px){nav .hide{display:none}}
+.theme-toggle{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:var(--fg);font-size:14px;border-radius:8px;padding:4px 10px;cursor:pointer;opacity:.9;backdrop-filter:blur(6px)}
+.theme-toggle:hover{opacity:1}
+.nav-toggle{display:none;background:none;border:0;color:var(--fg);font-size:16px;cursor:pointer;padding:6px}
+@media(max-width:560px){nav .hide{display:none}.nav-toggle{display:block}nav .w.nav-open{flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:12px}nav .w.nav-open a{display:block;width:100%;padding:8px 0}nav .w.nav-open .hide{display:block}}
 section{padding-block:80px}.alt{background:var(--alt)}
 h1,h2{font-weight:700;letter-spacing:-.025em;text-wrap:balance;margin:0}
 h1{font-size:clamp(40px,8vw,80px);line-height:1.05}h2{font-size:clamp(30px,5vw,48px);line-height:1.1;margin-bottom:32px}
@@ -66,7 +70,7 @@ footer{font-size:12px;color:var(--mute);padding-block:28px;border-top:1px solid 
 </head>
 <body>
 
-<nav aria-label="Page"><div class="w"><b>ssh-message-sync</b><a class="hide" href="#features">Features</a><a href="#setup">Setup</a><a class="hide" href="#specs">Specs</a><a href="https://github.com/brgjr10/ssh-message-sync">GitHub</a></div></nav>
+<nav aria-label="Page"><div class="w"><b>ssh-message-sync</b><button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button><a class="hide" href="#features">Features</a><a href="#setup">Setup</a><a class="hide" href="#specs">Specs</a><a href="https://github.com/brgjr10/ssh-message-sync">GitHub</a><button class="theme-toggle" aria-label="Toggle theme" title="Theme">🌓</button></div></nav>
 
 <header><section class="w c">
 <svg class="icon" viewBox="0 0 100 100" role="img" aria-label="ssh-message-sync icon"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5ac8fa"/><stop offset="1" stop-color="#3634d8"/></linearGradient></defs><rect width="100" height="100" rx="23" fill="url(#g)"/><path d="M26 33l18 17-18 17" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 68h24" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>
@@ -148,8 +152,14 @@ $('f').onsubmit=e=>{e.preventDefault();const text=$('t').value.trim()||samples[n
 const tabs=[...$('seg').children],panels=[...document.querySelectorAll('[role=tabpanel]')];
 const pick=i=>tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i==j);panels[j].hidden=i!=j});
 tabs.forEach((t,i)=>t.onclick=()=>pick(i));pick(0);
-document.querySelectorAll('pre').forEach(p=>{const b=document.createElement('button');b.className='copy';b.textContent='Copy';
- b.onclick=()=>{const sel=()=>{getSelection().selectAllChildren(p);b.textContent='Selected'};try{navigator.clipboard.writeText(p.textContent).then(()=>b.textContent='Copied',sel)}catch(e){sel()}};p.after(b)});
+ document.querySelectorAll('pre').forEach(p=>{const b=document.createElement('button');b.className='copy';b.textContent='Copy';
+  b.onclick=()=>{const sel=()=>{getSelection().selectAllChildren(p);b.textContent='Selected'};try{navigator.clipboard.writeText(p.textContent).then(()=>b.textContent='Copied',sel)}catch(e){sel()}};p.after(b)});
+const THEME_KEY='sms-theme';const html=document.documentElement;let theme=localStorage.getItem(THEME_KEY)||'system';
+function applyTheme(t){theme=t;if(t==='light')html.setAttribute('data-theme','light');else if(t==='dark')html.setAttribute('data-theme','dark');else html.removeAttribute('data-theme');localStorage.setItem(THEME_KEY,t);const bt=document.querySelector('.theme-toggle');if(bt)bt.title='Theme: '+(t==='system'?'system':t);}
+applyTheme(theme);
+const tbt=document.querySelector('.theme-toggle');if(tbt)tbt.onclick=()=>applyTheme(theme==='light'?'dark':theme==='dark'?'system':'light');
+const nt=document.querySelector('.nav-toggle');if(nt){nt.onclick=()=>{const w=nt.closest('.w');const open=w.classList.toggle('nav-open');nt.setAttribute('aria-expanded',open);};}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{const w=document.querySelector('.nav-toggle')?.closest('.w');if(w)w.classList.remove('nav-open');});
 </script>
 </body>
 </html>
