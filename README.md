@@ -1,11 +1,20 @@
 # ssh-message-sync
+<img width="120" height="140" alt="image" src="https://github.com/user-attachments/assets/d32eac6e-7b00-4eee-9009-2381c1dd9c36" />
 
 SMS app that receives messages over SSH, posts them to a dated log file, and
 displays them in a desktop viewer.
 
-| V1 | V2 |
-| :---: | :---: |
-| <img width="765" height="674" alt="image" src="https://github.com/user-attachments/assets/359cfa7d-0246-4101-9f06-5d114ebdd5ee" /> | <img width="622" height="613" alt="image" src="https://github.com/user-attachments/assets/d28b6ca7-1d09-44b2-8b3f-57a57bbfbcbd" /> |
+### V2
+<details open>
+  <summary>Hide</summary>
+  <img width="622" height="613" alt="image" src="https://github.com/user-attachments/assets/d28b6ca7-1d09-44b2-8b3f-57a57bbfbcbd" />
+</details>
+
+### V1
+<details>
+  <summary>View</summary>
+  <img width="765" height="674" alt="image" src="https://github.com/user-attachments/assets/359cfa7d-0246-4101-9f06-5d114ebdd5ee" />
+</details>
 
 ## Contents
 
@@ -21,16 +30,13 @@ displays them in a desktop viewer.
   - `sms-viewer.bin` — packaged PyInstaller binary
   - `sms-viewer` — launcher shell script
   - `install.sh` — installs the binary, launcher, desktop entry, and icon
-  - `sms-viewer.desktop` — application menu entry
-  - `sms-notify/logs/2026-12.log` — sample message log
+- `sms-viewer.desktop` — application menu entry
 
-## Setup the SSH Receiver
+## Setup SSH
 
-<img width="1632" height="2112" alt="IMG_6329" src="https://github.com/user-attachments/assets/7e7434e7-f495-4bd6-8094-90f1d25fe67e" />
-
-## Setup the SSH Sender
-
-<img width="1632" height="2112" alt="IMG_6330" src="https://github.com/user-attachments/assets/0fd41323-0a22-402f-9b05-0504a9600156" />
+| Receiver |  Sender |
+| :---: | :---: |
+| <img width="1632" height="2112" alt="IMG_6329" src="https://github.com/user-attachments/assets/7e7434e7-f495-4bd6-8094-90f1d25fe67e" /> | <img width="1632" height="2112" alt="IMG_6330" src="https://github.com/user-attachments/assets/0fd41323-0a22-402f-9b05-0504a9600156" /> |
 
 Point your SSH/SMS forwarding at `sms-notify.sh`, passing the Base64-encoded
 sender and message as the first two arguments:
@@ -74,8 +80,65 @@ repo; do not commit `*.bak`/`*.pre` backups).
 
 ## Manage contacts
 
+Contacts live in `~/.config/sms-notify/contacts.json` as a
+phone-number → name map:
+
 ```
 ./sms-contact-manager.sh add <phone> <name>
 ./sms-contact-manager.sh list
 ./sms-contact-manager.sh show <phone>
 ```
+
+### Import contacts from iCloud
+
+On iCloud.com:
+
+1. Go to **icloud.com/contacts** and sign in.
+2. Select the contacts you want (Ctrl/Cmd+A for all).
+3. Click the **gear icon** (bottom left) → **Export vCard…** → save as `contacts.vcf`.
+4. Convert the vCard to the JSON the contact manager expects. Run this
+   Python snippet, adjusting `vcf_path` to your exported file:
+
+```python
+import json, re
+
+vcf_path = "contacts.vcf"
+out = {}
+
+with open(vcf_path, encoding="utf-8") as f:
+    blocks = f.read().split("BEGIN:VCARD")
+
+for block in blocks:
+    name_match = re.search(r"FN:(.*)", block)
+    tel_match  = re.search(r"TEL[^:]*:(.*)", block)
+    if not name_match or not tel_match:
+        continue
+    name = name_match.group(1).strip()
+    # Keep only digits, strip a leading +1 country code
+    digits = re.sub(r"\D", "", tel_match.group(1))
+    if digits.startswith("1") and len(digits) == 11:
+        digits = digits[1:]
+    if digits and name:
+        out[digits] = name
+
+with open("contacts.json", "w", encoding="utf-8") as f:
+    json.dump(out, f, indent=2)
+```
+
+5. Drop the resulting `contacts.json` into
+   `~/.config/sms-notify/contacts.json` (create the folder if needed):
+
+```bash
+mkdir -p ~/.config/sms-notify
+cp contacts.json ~/.config/sms-notify/contacts.json
+```
+
+6. Verify it loaded:
+
+```bash
+./sms-contact-manager.sh list
+```
+
+Phone numbers are normalized the same way in `sms-notify.sh` (digits only,
+leading `1` stripped), so a contact saved as `+1 (555) 123-4567` matches an
+incoming `5551234567`.
