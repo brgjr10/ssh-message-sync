@@ -4,18 +4,39 @@
 SMS app that receives messages over SSH, posts them to a dated log file, and
 displays them in a desktop viewer.
 
-### V3
-Groupchat support added. 
-
 ### V4
 - Viewer search bar filters the sidebar by contact name/number or message text, and re-applies on refresh.
 - In-app contact manager: add/edit/remove contacts, plus “Name contact” for unknown numeric senders, backed by `~/.config/sms-notify/contacts.json` with atomic writes. Viewer resolves stored numbers to names on load so existing chats relabel.
 - Auto-refresh: viewer polls the log every 2 s and picks up new messages without reopening.
 - Smooth scrolling: scroll-to-bottom on new messages/chat switch, long-hover message highlight with smooth scroll-into-view, and rubber-band bounce at scroll edges.
 
+| Enhanced UI Look | Groupchats |
+| :---: | :---: |
+| <img width="960" height="660" alt="new_mom" src="https://github.com/user-attachments/assets/451a861e-5922-4fac-8323-5979c4f4d819" /> | <img width="960" height="660" alt="new_group" src="https://github.com/user-attachments/assets/edca9363-35b8-459d-ae52-fbd7e6896d8c" /> |
+
+| Unknown Number Dialog | Search |
+| :---: | :---: |
+| <img width="520" height="400" alt="new_unknown_dialog" src="https://github.com/user-attachments/assets/d218df44-5662-4cb0-a7c7-44ee8d301e3f" /> | <img width="960" height="660" alt="new_search" src="https://github.com/user-attachments/assets/b0717510-f87a-4615-acad-0011eb6ed0e8" /> |
+
+
+### V3
+<details>
+    <summary>View</summary>
+Groupchat support added. 
+
+| Small UI Changes |
+| :---: |
+| <img width="960" height="660" alt="v4_main" src="https://github.com/user-attachments/assets/8a665ef4-39f7-4c98-927b-4f6879e72c41" /> |
+
+| Integrated Contacts Page |
+| :---: |
+| <img width="520" height="560" alt="v4_main_contacts" src="https://github.com/user-attachments/assets/ccb40261-b92d-4640-a76c-fa989e55cece" /> |
+
+</details>
+
 ### V2
-<details open>
-  <summary>Hide</summary>
+<details>
+  <summary>View</summary>
   <img width="622" height="613" alt="image" src="https://github.com/user-attachments/assets/d28b6ca7-1d09-44b2-8b3f-57a57bbfbcbd" />
 </details>
 
