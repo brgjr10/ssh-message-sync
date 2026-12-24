@@ -4,6 +4,9 @@
 SMS app that receives messages over SSH, posts them to a dated log file, and
 displays them in a desktop viewer.
 
+### V3
+Groupchat support added. 
+
 ### V2
 <details open>
   <summary>Hide</summary>
