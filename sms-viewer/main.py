@@ -35,13 +35,13 @@ def parse_log_line(line):
             return None
         timestamp_str, sender, message = m.groups()
         sender = sender.strip()
-        participants = sender
-        participant_list = [sender] if sender else []
-    # Separate optional "To: ..." recipients from sender
-    if " To: " in sender:
-        sender, recipients = sender.split(" To: ", 1)
-        sender = sender.strip()
-        participants = recipients.strip()
+        if " To: " in sender:
+            sender, recipients = sender.split(" To: ", 1)
+            sender = sender.strip()
+            participants = recipients.strip()
+        else:
+            participants = sender
+        participant_list = [p.strip() for p in participants.split(",") if p.strip()]
     fm = re.match(r"^(.*?)\s*\((.*?)\)\s*$", sender)
     if fm:
         sender = fm.group(2).strip() or fm.group(1).strip()
@@ -61,6 +61,16 @@ def parse_log_line(line):
     }
 
 
+def conversation_info(parsed):
+    sender = parsed["sender"]
+    participant_list = parsed["participant_list"]
+    members = participant_list if sender in participant_list else participant_list + [sender]
+    if len(members) > 2:
+        key = ", ".join(sorted(members, key=str.lower))
+        return key, ", ".join(members), True
+    return sender, sender, False
+
+
 def load_messages():
     conversations = {}
     if not os.path.isdir(LOG_DIR):
@@ -71,10 +81,17 @@ def load_messages():
                 parsed = parse_log_line(line)
                 if not parsed:
                     continue
-                key = parsed["participants"]
-                conversations.setdefault(key, []).append(parsed)
-    for key in conversations:
-        conversations[key].sort(key=lambda m: m["timestamp"])
+                key, label, is_group = conversation_info(parsed)
+                conv = conversations.get(key)
+                if conv is None:
+                    conv = {"label": label, "is_group": is_group, "messages": []}
+                    conversations[key] = conv
+                elif is_group and not conv["is_group"]:
+                    conv["is_group"] = True
+                    conv["label"] = label
+                conv["messages"].append(parsed)
+    for conv in conversations.values():
+        conv["messages"].sort(key=lambda m: m["timestamp"])
     return conversations
 
 
@@ -314,45 +331,68 @@ class iMessageClone(QMainWindow):
         if self.initial_contact:
             self.select_contact(self.initial_contact)
 
+    def resolve_contact_key(self, contact):
+        if not contact:
+            return None
+        best_key = None
+        best_ts = None
+        for key, conv in self.conversations.items():
+            sender_times = [m["timestamp"] for m in conv["messages"] if m["sender"] == contact]
+            if not sender_times:
+                continue
+            latest = max(sender_times)
+            if best_ts is None or latest > best_ts:
+                best_ts = latest
+                best_key = key
+        if best_key is not None:
+            return best_key
+        for key, conv in self.conversations.items():
+            if key == contact or conv["label"] == contact:
+                return key
+        return None
+
     def select_contact(self, contact):
+        key = self.resolve_contact_key(contact)
+        if key is None:
+            return
         for i in range(self.contact_list.count()):
             item = self.contact_list.item(i)
-            if item.data(Qt.UserRole) == contact:
+            if item.data(Qt.UserRole) == key:
                 self.contact_list.setCurrentItem(item)
                 return
 
     def populate_sidebar(self):
         self.contact_list.clear()
-        for contact, messages in self.conversations.items():
+        for key, conv in self.conversations.items():
+            messages = conv["messages"]
             last = messages[-1]
             preview = " ".join(last["message"].splitlines())
             item = QListWidgetItem(self.contact_list)
-            widget = ConversationItem(contact, preview, last["time_str"], last["date_str"])
+            widget = ConversationItem(conv["label"], preview, last["time_str"], last["date_str"])
             item.setSizeHint(QSize(0, 68))
-            item.setData(Qt.UserRole, contact)
+            item.setData(Qt.UserRole, key)
             self.contact_list.addItem(item)
             self.contact_list.setItemWidget(item, widget)
 
     def on_contact_changed(self, current, previous):
         if current is None:
             return
-        participants = current.data(Qt.UserRole)
-        self.current_contact = participants
-        self.participants = participants
-        parts = [p.strip() for p in participants.split(",") if p.strip()]
-        if len(parts) > 1:
-            self.header_title.setText(f"From: {participants}")
-        elif parts:
-            self.header_title.setText(f"From: {parts[0]}")
-        else:
-            self.header_title.setText("Select a conversation")
-        if len(parts) > 1:
-            self.participants_label.setText(f"Participants: {participants}")
+        key = current.data(Qt.UserRole)
+        conv = self.conversations.get(key)
+        if conv is None:
+            return
+        self.current_contact = key
+        self.participants = key
+        label = conv["label"]
+        if conv["is_group"]:
+            self.header_title.setText(f"From: {label}")
+            self.participants_label.setText(f"Participants: {label}")
             self.participants_label.show()
         else:
+            self.header_title.setText(f"From: {label}")
             self.participants_label.hide()
         self.clear_messages()
-        for msg in self.conversations.get(participants, []):
+        for msg in conv["messages"]:
             self.add_message(msg["message"], msg["time_str"], is_me=False, sender=msg["sender"])
 
     def clear_messages(self):
