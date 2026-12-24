@@ -14,7 +14,8 @@ from PySide6.QtWidgets import (
 LOG_DIR = os.path.expanduser("~/.local/share/sms-notify/logs")
 LAST_CONTACT_FILE = os.path.expanduser("~/.local/share/sms-notify/last-contact")
 
-LINE_RE = re.compile(r"\[(.*?)\]\s*From:\s*([^|]+?)\s*\|\s*(.*)")
+LINE_RE = re.compile(r"\[(.*?)\]\s*From:\s*([^|]+?)\s*\|\s*Participants:\s*([^|]+?)\s*\|\s*(.*)")
+OLD_LINE_RE = re.compile(r"\[(.*?)\]\s*From:\s*([^|]+?)\s*\|\s*(.*)")
 
 
 def parse_log_line(line):
@@ -22,15 +23,29 @@ def parse_log_line(line):
     if not line:
         return None
     m = LINE_RE.match(line)
-    if not m:
-        return None
-    timestamp_str, from_part, message = m.groups()
-    from_part = from_part.strip()
-    fm = re.match(r"^(.*?)\s*\((.*?)\)\s*$", from_part)
-    if fm:
-        number, contact = fm.group(1).strip(), fm.group(2).strip()
+    if m:
+        timestamp_str, sender, participants_str, message = m.groups()
+        sender = sender.strip()
+        participants = participants_str.strip()
+        participant_list = [p.strip() for p in participants.split(",") if p.strip()]
     else:
-        number, contact = from_part, from_part
+        # Backward compat: old format "[ts] From: <name> | <message>"
+        m = OLD_LINE_RE.match(line)
+        if not m:
+            return None
+        timestamp_str, sender, message = m.groups()
+        sender = sender.strip()
+        participants = sender
+        participant_list = [sender] if sender else []
+    # Separate optional "To: ..." recipients from sender
+    if " To: " in sender:
+        sender, recipients = sender.split(" To: ", 1)
+        sender = sender.strip()
+        participants = recipients.strip()
+    fm = re.match(r"^(.*?)\s*\((.*?)\)\s*$", sender)
+    if fm:
+        sender = fm.group(2).strip() or fm.group(1).strip()
+
     try:
         ts = datetime.strptime(timestamp_str.strip(), "%Y-%m-%d %H:%M:%S")
     except ValueError:
@@ -39,8 +54,9 @@ def parse_log_line(line):
         "timestamp": ts,
         "time_str": ts.strftime("%-I:%M %p"),
         "date_str": ts.strftime("%b %d"),
-        "number": number,
-        "contact": contact or number,
+        "sender": sender,
+        "participants": participants,
+        "participant_list": participant_list,
         "message": message.strip(),
     }
 
@@ -55,7 +71,7 @@ def load_messages():
                 parsed = parse_log_line(line)
                 if not parsed:
                     continue
-                key = parsed["contact"]
+                key = parsed["participants"]
                 conversations.setdefault(key, []).append(parsed)
     for key in conversations:
         conversations[key].sort(key=lambda m: m["timestamp"])
@@ -70,7 +86,7 @@ def get_last_contact():
 
 
 class MessageBubble(QFrame):
-    def __init__(self, text, time_str, is_me=False):
+    def __init__(self, text, time_str, is_me=False, sender=None):
         super().__init__()
         layout = QHBoxLayout(self)
         layout.setContentsMargins(10, 4, 10, 4)
@@ -78,6 +94,12 @@ class MessageBubble(QFrame):
         container = QVBoxLayout()
         container.setSpacing(2)
         container.setContentsMargins(0, 0, 0, 0)
+
+        if sender:
+            sender_lbl = QLabel(sender)
+            sender_lbl.setFont(QFont("Inter", 8))
+            sender_lbl.setStyleSheet("color: #8E8E93; padding-left: 2px;")
+            container.addWidget(sender_lbl)
 
         bubble = QLabel(text)
         bubble.setWordWrap(True)
@@ -260,6 +282,12 @@ class iMessageClone(QMainWindow):
         header_layout.addWidget(self.header_title)
         chat_layout.addWidget(self.header)
 
+        self.participants_label = QLabel()
+        self.participants_label.setStyleSheet("font-size: 11px; color: #8E8E93; border: none; padding-left: 14px; padding-bottom: 4px;")
+        self.participants_label.setWordWrap(True)
+        self.participants_label.hide()
+        chat_layout.addWidget(self.participants_label)
+
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setStyleSheet("border: none; background-color: #1C1C1E;")
@@ -308,12 +336,24 @@ class iMessageClone(QMainWindow):
     def on_contact_changed(self, current, previous):
         if current is None:
             return
-        contact = current.data(Qt.UserRole)
-        self.current_contact = contact
-        self.header_title.setText(f"From: {contact}")
+        participants = current.data(Qt.UserRole)
+        self.current_contact = participants
+        self.participants = participants
+        parts = [p.strip() for p in participants.split(",") if p.strip()]
+        if len(parts) > 1:
+            self.header_title.setText(f"From: {participants}")
+        elif parts:
+            self.header_title.setText(f"From: {parts[0]}")
+        else:
+            self.header_title.setText("Select a conversation")
+        if len(parts) > 1:
+            self.participants_label.setText(f"Participants: {participants}")
+            self.participants_label.show()
+        else:
+            self.participants_label.hide()
         self.clear_messages()
-        for msg in self.conversations.get(contact, []):
-            self.add_message(msg["message"], msg["time_str"], is_me=False)
+        for msg in self.conversations.get(participants, []):
+            self.add_message(msg["message"], msg["time_str"], is_me=False, sender=msg["sender"])
 
     def clear_messages(self):
         while self.msg_layout.count():
@@ -321,8 +361,8 @@ class iMessageClone(QMainWindow):
             if child.widget():
                 child.widget().deleteLater()
 
-    def add_message(self, text, time_str, is_me=False):
-        bubble = MessageBubble(text, time_str, is_me)
+    def add_message(self, text, time_str, is_me=False, sender=None):
+        bubble = MessageBubble(text, time_str, is_me, sender)
         self.msg_layout.addWidget(bubble)
         QApplication.processEvents()
         bar = self.scroll.verticalScrollBar()
