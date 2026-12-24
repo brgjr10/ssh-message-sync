@@ -7,6 +7,12 @@ displays them in a desktop viewer.
 ### V3
 Groupchat support added. 
 
+### V4
+- Viewer search bar filters the sidebar by contact name/number or message text, and re-applies on refresh.
+- In-app contact manager: add/edit/remove contacts, plus “Name contact” for unknown numeric senders, backed by `~/.config/sms-notify/contacts.json` with atomic writes. Viewer resolves stored numbers to names on load so existing chats relabel.
+- Auto-refresh: viewer polls the log every 2 s and picks up new messages without reopening.
+- Smooth scrolling: scroll-to-bottom on new messages/chat switch, long-hover message highlight with smooth scroll-into-view, and rubber-band bounce at scroll edges.
+
 ### V2
 <details open>
   <summary>Hide</summary>
