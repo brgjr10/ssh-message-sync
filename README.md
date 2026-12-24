@@ -50,7 +50,7 @@ sender and message as the first two arguments:
 
 | Shortcut | Continued |
 | :---: | :---: |
-| <img width="660" height="1434" alt="IMG_6327" src="https://github.com/user-attachments/assets/dc96d7ee-3e68-4757-8dd9-6306672a873b" /> | <img width="660" height="1434" alt="IMG_6328" src="https://github.com/user-attachments/assets/927cd55d-51f9-4d2e-ae68-382c1e1d7ee0" /> |
+| <img width="660" height="1434" alt="IMG_6349" src="https://github.com/user-attachments/assets/fba1cb31-a4ad-49d7-887a-627028025920" /> | <img width="660" height="1434" alt="IMG_6350" src="https://github.com/user-attachments/assets/1893e74c-17c1-46ed-b179-a3db4f675740" /> |
 
 
 ## Install the viewer
