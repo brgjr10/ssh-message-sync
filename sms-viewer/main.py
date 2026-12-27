@@ -1095,7 +1095,7 @@ class iMessageClone(QMainWindow):
     def populate_sidebar(self, keep_key=None, keep_label=None, select_first=False):
         self.contact_list.blockSignals(True)
         self.contact_list.clear()
-        ordered = sorted(self.conversations.items(), key=lambda kv: kv[1]["messages"][-1]["timestamp"] if kv[1]["messages"] else datetime.min)
+        ordered = sorted(self.conversations.items(), key=lambda kv: kv[1]["messages"][-1]["timestamp"] if kv[1]["messages"] else datetime.min, reverse=True)
         for key, conv in ordered:
             messages = conv["messages"]
             last = messages[-1]
