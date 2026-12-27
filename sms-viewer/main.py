@@ -12,7 +12,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QListWidget, QListWidgetItem, QLabel, QLineEdit, QPushButton, QMessageBox,
-    QScrollArea, QFrame, QSplitter, QSizePolicy, QDialog
+    QScrollArea, QFrame, QSplitter, QSizePolicy, QDialog, QMenu
 )
 
 LOG_DIR = os.path.expanduser("~/.local/share/sms-notify/logs")
