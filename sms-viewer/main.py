@@ -942,6 +942,7 @@ class iMessageClone(QMainWindow):
 
         self.scroll = BounceScrollArea()
         self.scroll.setWidgetResizable(True)
+        self.scroll.setVerticalScrollMode(QScrollArea.ScrollMode.ScrollPerPixel)
         self.scroll.setStyleSheet("QScrollArea { border: none; background-color: #1C1C1E; }")
         self.scroll.verticalScrollBar().setSingleStep(22)
         self.msg_container = QWidget()
