@@ -4,9 +4,9 @@
 | <img width="960" height="660" alt="new_mom" src="https://github.com/user-attachments/assets/451a861e-5922-4fac-8323-5979c4f4d819" /> |
 
 ## Features
-| Notifications | View Messages | Send Messages | Media Transfers | Contact Assignment | Groupchat Support | Search | Auto-Refresh |
+| Desktop Notifications | View Messages | Send Messages | Media Transfers | Contact Assignment | Groupchat Support | Search | Auto-Refresh |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Instant (Linux Native) ✅ | Desktop Viewer (PySide6) ✅ | ❌ | ❌ | Manual / vCard Import ✅ | ✅ | Sidebar + in-chat ✅ | 2s Default (Configurable) ✅ | 
+| Linux ✅ <br> Windows ❌ <br> MacOS ❌ | Desktop Viewer (PySide6) ✅ | ❌ | ❌ | Manual / vCard Import ✅ | ✅ | Sidebar + in-chat ✅ | 2s Default (Configurable) ✅ | 
 
 ## Changelog 
 
