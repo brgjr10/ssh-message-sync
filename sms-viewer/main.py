@@ -940,7 +940,7 @@ class iMessageClone(QMainWindow):
 
         chat_layout.addWidget(self.header)
 
-        self.scroll = BounceScrollArea()
+        self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setStyleSheet("QScrollArea { border: none; background-color: #1C1C1E; }")
         self.scroll.verticalScrollBar().setSingleStep(22)
@@ -982,7 +982,8 @@ class iMessageClone(QMainWindow):
         self.scroll_down_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.scroll_down_button.setToolTip("Scroll to latest")
         self.scroll_down_button.clicked.connect(self._jump_to_latest)
-        self.scroll.set_floating_widget(self.scroll_down_button)
+        self.scroll_down_button.setParent(self.scroll.viewport())
+        self.scroll_down_button.hide()
 
         splitter.addWidget(sidebar)
         splitter.addWidget(chat_area)
