@@ -943,9 +943,7 @@ class iMessageClone(QMainWindow):
         self.options_button = QPushButton("\u2699")
         self.options_button.setObjectName("HeaderButton")
         self.options_button.setToolTip("Options")
-        menu = QMenu(self)
-        menu.addAction("Contacts", self.open_contacts)
-        self.options_button.setMenu(menu)
+        self.options_button.clicked.connect(self.open_settings)
         header_layout.addWidget(self.options_button)
 
         chat_layout.addWidget(self.header)
@@ -1426,6 +1424,17 @@ class iMessageClone(QMainWindow):
                 self.scroll_bubble_into_view(bubble, 150)
 
         QTimer.singleShot(duration + 120, verify)
+
+    def open_settings(self):
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Settings")
+        layout = QVBoxLayout(dialog)
+        theme_label = QLabel("Theme: Dark (default)")
+        layout.addWidget(theme_label)
+        contacts_button = QPushButton("Contacts")
+        contacts_button.clicked.connect(lambda: (dialog.accept(), self.open_contacts()))
+        layout.addWidget(contacts_button)
+        dialog.exec()
 
     def open_contacts(self, initial_phone=None):
         dialog = ContactsDialog(self, initial_phone=initial_phone)
