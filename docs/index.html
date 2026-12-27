@@ -1,0 +1,4232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ssh-message-sync</title>
+<meta name="description" content="Get your iPhone texts on your Linux desktop, sent over SSH and kept in local log files.">
+<meta name="claude:search" content="Product page for ssh-message-sync, a tool that forwards iPhone texts over SSH to a Linux desktop. Shows an interactive phone and desktop demo, features, setup steps, specs and limitations, in a clean Apple-inspired style.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* layout: centered product page; hero demo, bento features, numbered setup, spec table */
+:root{--bg:#fff;--alt:#f5f5f7;--card:#fff;--fg:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--blue:#0071e3;--link:#0066cc;--nav:rgba(255,255,255,.72);
+--f:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Segoe UI",sans-serif;--m:ui-monospace,"SF Mono",Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--alt:#101012;--card:#1c1c1e;--fg:#f5f5f7;--mute:#a1a1a6;--line:#38383a;--link:#2997ff;--nav:rgba(0,0,0,.72);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--alt:#101012;--card:#1c1c1e;--fg:#f5f5f7;--mute:#a1a1a6;--line:#38383a;--link:#2997ff;--nav:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme=light]{--bg:#fff;--alt:#f5f5f7;--card:#fff;--fg:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--link:#0066cc;--nav:rgba(255,255,255,.72);color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.47 var(--f);-webkit-font-smoothing:antialiased}
+.w{max-width:1000px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);font-size:13px}
+nav .w{display:flex;gap:20px;align-items:center;min-height:48px}nav b{font-size:17px;margin-right:auto;white-space:nowrap}nav a{color:var(--fg)}
+.theme-toggle{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:var(--fg);font-size:14px;border-radius:8px;padding:4px 10px;cursor:pointer;opacity:.9;backdrop-filter:blur(6px)}
+.theme-toggle:hover{opacity:1}
+.nav-toggle{display:none;background:none;border:0;color:var(--fg);font-size:16px;cursor:pointer;padding:6px}
+@media(max-width:560px){nav .hide{display:none}.nav-toggle{display:block}nav .w.nav-open{flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:12px}nav .w.nav-open a{display:block;width:100%;padding:8px 0}nav .w.nav-open .hide{display:block}}
+section{padding-block:80px}.alt{background:var(--alt)}
+h1,h2{font-weight:700;letter-spacing:-.025em;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,8vw,80px);line-height:1.05}h2{font-size:clamp(30px,5vw,48px);line-height:1.1;margin-bottom:32px}
+h3{font-size:22px;margin:0 0 8px;letter-spacing:-.01em}p{margin:0}
+.lead{font-size:clamp(19px,2.4vw,24px);color:var(--mute);max-width:32em;margin:20px auto 28px}
+.c{text-align:center}
+.btn{display:inline-block;font:500 17px var(--f);background:var(--blue);color:#fff;border:0;border-radius:980px;padding:11px 22px;cursor:pointer}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.more{margin-left:20px;white-space:nowrap}
+.icon{width:104px;height:104px;margin-bottom:24px;filter:drop-shadow(0 12px 24px rgba(0,60,180,.28))}
+/* devices keep their own dark palette in both themes, matching the viewer app */
+.stage{display:flex;gap:24px;align-items:flex-end;justify-content:center;margin-top:56px;text-align:left;font-size:13px;color:#fff}
+.phone{flex:0 0 232px;height:440px;background:#000;border:8px solid #2c2c2e;border-radius:44px;padding:12px;display:flex;flex-direction:column;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.island{width:74px;height:22px;border-radius:20px;background:#1c1c1e;margin:0 auto 14px}
+.who{text-align:center;font-weight:600;padding-bottom:10px;border-bottom:1px solid #2c2c2e}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding-top:10px;min-height:0}
+.msgs>:first-child{margin-top:auto}
+.b{background:#262629;border-radius:16px 16px 16px 4px;padding:8px 12px;align-self:flex-start;max-width:85%;overflow-wrap:anywhere;animation:in .4s ease-out}
+@keyframes in{from{transform:translateY(10px);opacity:.3}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.win{position:relative;flex:1;min-width:0;height:380px;background:#1c1c1e;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 70px rgba(0,0,0,.35);border:1px solid #3a3a3c}
+.tb{display:flex;gap:8px;align-items:center;padding:12px 14px;background:#2c2c2e}.tb i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.tb i+i{background:#febc2e}.tb i+i+i{background:#28c840}.tb span{margin-left:auto;margin-right:auto;font-weight:600}
+.body{flex:1;display:flex;min-height:0}.side{width:190px;flex:none;background:#161618;padding:10px}
+.search{background:#262629;color:#8e8e93;border-radius:8px;padding:6px 10px;margin-bottom:10px}
+.row{background:#0a84ff;border-radius:10px;padding:8px 10px}.row div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat{flex:1;min-width:0;display:flex;flex-direction:column}.chat .who{text-align:left;padding:12px 14px}.chat .msgs{padding:12px}
+.note{position:absolute;right:12px;top:52px;width:240px;max-width:80%;background:rgba(60,60,64,.88);backdrop-filter:blur(20px);border-radius:16px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:in .4s;overflow-wrap:anywhere}
+@media(max-width:760px){.stage{flex-direction:column;align-items:center}.win{flex:none;width:100%}.side{display:none}}
+form{display:flex;gap:10px;max-width:460px;margin:36px auto 12px}
+input{flex:1;min-width:0;font:17px var(--f);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:980px;padding:10px 18px}
+.small{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}
+.tile{background:var(--card);border-radius:28px;padding:32px;min-width:0}.tile p{color:var(--mute)}
+pre{font:13px/1.6 var(--m);background:var(--alt);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:14px 0 0}
+.seg{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:2px;background:var(--alt);border-radius:12px;padding:3px;margin-bottom:24px}
+.seg button{font:500 14px var(--f);color:var(--fg);background:none;border:0;border-radius:9px;padding:8px 18px;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.panel{max-width:700px;margin:auto}.panel p{margin-bottom:8px}
+.copy{font:500 13px var(--f);color:var(--link);background:none;border:0;padding:6px 0;cursor:pointer}
+dl{margin:0;border-top:1px solid var(--line)}dl div{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}dt{font-weight:600}dd{margin:0;color:var(--mute);min-width:0}
+@media(max-width:560px){dl div{grid-template-columns:1fr;gap:4px}section{padding-block:56px}}
+footer{font-size:12px;color:var(--mute);padding-block:28px;border-top:1px solid var(--line)}
+</style>
+<style>
+:root {
+  --bg: #07080a;
+  --bg-2: #0b0d11;
+  --panel: #0f1115;
+  --panel-2: #12141a;
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --text: #f5f5f7;
+  --text-2: #d1d1d6;
+  --muted: #8e8e93;
+  --dim: #636366;
+  --blue: #0a84ff;
+  --blue-2: #2e96ff;
+  --green: #30d158;
+  --amber: #ff9f0a;
+  --violet: #bf5af2;
+  --cyan: #64d2ff;
+  --accent: #0a84ff;
+  --radius: 18px;
+  --font-sans: "Inter", "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", "JetBrains Mono", "IBM Plex Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: #3a3a40 #0b0c0f;
+  scrollbar-width: thin;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection { background: rgba(10, 132, 255, 0.35); color: #fff; }
+
+a { color: inherit; text-decoration: none; }
+
+code, kbd, pre { font-family: var(--font-mono); }
+
+code {
+  font-size: 0.9em;
+  color: #b9d3ff;
+  background: rgba(10, 132, 255, 0.1);
+  border: 1px solid rgba(10, 132, 255, 0.14);
+  border-radius: 5px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+
+.chap-lede code,
+.chap-lede kbd,
+.features code,
+.coda-lede code,
+.beta code {
+  font-size: 0.86em;
+  white-space: normal;
+}
+
+button, input { font: inherit; }
+
+button { color: inherit; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10000;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--text);
+  color: #000;
+  transform: translateY(-160%);
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus { transform: none; }
+
+/* ---------- hero ---------- */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 32px 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 68px 68px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 35%, #000 20%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 35%, #000 20%, transparent 78%);
+  opacity: 0.8;
+}
+
+.hero-glow {
+  position: absolute;
+  z-index: -2;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+.hero-glow-one {
+  width: 620px;
+  height: 620px;
+  top: -260px;
+  right: -160px;
+  background: rgba(10, 132, 255, 0.22);
+}
+
+.hero-glow-two {
+  width: 520px;
+  height: 520px;
+  bottom: -300px;
+  left: -180px;
+  background: rgba(255, 159, 10, 0.12);
+}
+
+.nav {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, rgba(10, 132, 255, 0.35), rgba(10, 132, 255, 0.08));
+  border: 1px solid rgba(10, 132, 255, 0.45);
+  color: #9ccbff;
+  font-size: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.nav-links a {
+  transition: color 0.2s ease;
+}
+
+.nav-links a:hover { color: var(--text); }
+
+.nav-cta {
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text) !important;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.nav-cta:hover { background: rgba(255, 255, 255, 0.07); }
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 30px 0 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.6);
+  animation: pulse 2.4s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.5); }
+  60% { box-shadow: 0 0 0 8px rgba(48, 209, 88, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0); }
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(3.4rem, 8.6vw, 8.4rem);
+  line-height: 0.87;
+  letter-spacing: -0.06em;
+  font-weight: 650;
+}
+
+.hero-title em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  background: linear-gradient(100deg, #ffffff 5%, #b9dcff 40%, #4ba8ff 75%, #0a84ff 98%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-sub {
+  max-width: 650px;
+  margin: 30px 0 0;
+  color: #a1a1a6;
+  font-size: clamp(14.5px, 1.35vw, 18px);
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 12px 21px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  user-select: none;
+}
+
+.btn:hover { transform: translateY(-1px); }
+
+.btn:active { transform: translateY(0); }
+
+.btn.primary {
+  background: var(--text);
+  color: #08090b;
+  box-shadow: 0 10px 30px rgba(10, 132, 255, 0.12);
+}
+
+.btn.primary:hover { background: #fff; box-shadow: 0 14px 40px rgba(10, 132, 255, 0.2); }
+
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.btn.ghost:hover { background: rgba(255, 255, 255, 0.07); }
+
+.btn.tiny {
+  min-height: 30px;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  gap: 6px;
+}
+
+.hero-terminal {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(12, 14, 18, 0.82);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(18px);
+  overflow: hidden;
+}
+
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.term-lights { display: flex; gap: 6px; }
+
+.term-lights i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #3a3a40;
+}
+
+.term-lights i:first-child { background: #ff5f57; }
+.term-lights i:nth-child(2) { background: #febc2e; }
+.term-lights i:nth-child(3) { background: #28c840; }
+
+.term-bar code {
+  flex: 1;
+  color: #7d8794;
+  font-size: 10.5px;
+  background: none;
+  border: 0;
+  padding: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.term-prompt {
+  color: #6f7b89;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.term-body {
+  padding: 16px 18px 18px;
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: #9aa4b0;
+  overflow-x: auto;
+}
+
+.term-body > div { white-space: nowrap; }
+
+.term-body .cmd { color: #7ee787; }
+.term-body .out { color: #b7c6d8; }
+.term-cursor { display: flex; margin-top: 4px; }
+.term-cursor span {
+  display: block;
+  width: 7px;
+  height: 15px;
+  background: #6fdb9f;
+  animation: blink 1.1s steps(2, start) infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+.hero-strip {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1160px;
+  margin: 22px auto 0;
+  padding: 16px 0 74px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.hero-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.hero-tags span {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: #9b9ba3;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.022);
+}
+
+.hero-tags span:nth-child(1) { color: #ffb86b; border-color: rgba(255, 159, 10, 0.22); }
+.hero-tags span:nth-child(2) { color: #8cc6ff; border-color: rgba(10, 132, 255, 0.22); }
+.hero-tags span:nth-child(3),
+.hero-tags span:nth-child(4) { color: #d8aaff; border-color: rgba(191, 90, 242, 0.22); }
+.hero-tags span:nth-child(5) { color: #8ce6a8; border-color: rgba(48, 209, 88, 0.22); }
+.hero-tags span:nth-child(6) { color: #8fd8ff; border-color: rgba(100, 210, 255, 0.22); }
+
+.hero-strip-note {
+  margin: 0;
+  color: #5f636b;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  text-align: right;
+}
+
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  z-index: 3;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #6f747d;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.cue-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.25));
+  overflow: hidden;
+}
+
+.cue-line i {
+  position: absolute;
+  left: -1px;
+  top: -40%;
+  width: 3px;
+  height: 40%;
+  border-radius: 2px;
+  background: var(--blue-2);
+  animation: cue 2.2s ease-in-out infinite;
+}
+
+@keyframes cue {
+  0% { top: -40%; }
+  55%, 100% { top: 120%; }
+}
+
+/* ---------- evolution / pin ---------- */
+
+.evolution {
+  position: relative;
+  height: 500vh;
+  background:
+    radial-gradient(ellipse 60% 50% at 18% 40%, rgba(10, 132, 255, 0.055), transparent 70%),
+    var(--bg);
+}
+
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  grid-template-rows: 1fr auto;
+  gap: 34px;
+  padding: 76px 44px 24px;
+  overflow: hidden;
+}
+
+.pin > .stage {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+}
+
+.pin > .chapters {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  min-height: 0;
+}
+
+.pin > .build-log {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: center;
+}
+
+.pin > .hint {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: center;
+}
+
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 26px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(7, 8, 10, 0.72);
+  backdrop-filter: blur(16px);
+}
+
+.tb-left,
+.tb-right {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #7f858f;
+}
+
+.tb-left { white-space: nowrap; }
+
+.tb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.tb-repo { color: #b9b6bd; }
+
+.tb-sep { color: #45494f; }
+
+#tbBuild {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-2);
+}
+
+.tb-right { margin-left: auto; }
+
+#progressLabel {
+  color: #b9b6bd;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-rail-note {
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: #6c717a;
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: background 0.4s ease;
+}
+
+.rail {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  z-index: 30;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rail::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.rail button {
+  position: relative;
+  width: 26px;
+  height: 19px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.rail button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 9px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.2);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.rail button span {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: transparent;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  transition: color 0.3s ease;
+}
+
+.rail button:hover::before,
+.rail button.is-active::before {
+  width: 22px;
+  background: var(--accent);
+}
+
+.rail button:hover span,
+.rail button.is-active span { color: var(--accent); }
+
+.stage {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.app {
+  --app-bg: #1c1c1e;
+  --app-panel: #161618;
+  --app-panel-2: #242428;
+  --app-border: #2c2c2e;
+  --app-text: #ffffff;
+  --app-text-2: #d1d1d6;
+  --app-muted: #98989f;
+  --app-dim: #7c7c84;
+  --app-hover: #242428;
+  --app-selected: #0a84ff;
+  --app-bubble: #2a2a30;
+  --app-bubble-text: #ffffff;
+  --app-bubble-time: #98989f;
+  --app-input: #232327;
+  --app-accent: #0a84ff;
+  --app-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  height: clamp(430px, 62svh, 620px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 18px;
+  background: #0b0c0f;
+  box-shadow: var(--app-shadow), 0 0 0 1px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 12px;
+  transition: background 0.3s ease;
+}
+
+.app.light {
+  --app-bg: #ffffff;
+  --app-panel: #f2f2f7;
+  --app-panel-2: #e5e5ea;
+  --app-border: #d1d1d6;
+  --app-text: #111111;
+  --app-text-2: #3a3a3c;
+  --app-muted: #636366;
+  --app-dim: #8e8e93;
+  --app-hover: #e8e8ed;
+  --app-selected: #0a84ff;
+  --app-bubble: #e5e5ea;
+  --app-bubble-text: #111111;
+  --app-bubble-time: #636366;
+  --app-input: #ffffff;
+  --app-shadow: 0 30px 90px rgba(0, 0, 0, 0.28);
+}
+
+.app-shell {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.app-titlebar {
+  flex: none;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  background: var(--app-panel);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.app-lights { display: flex; gap: 6px; }
+
+.app-lights i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #3a3a40;
+}
+
+.app-lights i:first-child { background: #ff5f57; }
+.app-lights i:nth-child(2) { background: #febc2e; }
+.app-lights i:nth-child(3) { background: #28c840; }
+
+.app-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.app-ver {
+  color: var(--app-muted);
+  font-weight: 400;
+  font-size: 10.5px;
+}
+
+.app-meta {
+  margin-left: auto;
+  color: var(--app-dim);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.app-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(10, 132, 255, 0.055), transparent 70%),
+    var(--app-bg);
+  transition: background 0.3s ease;
+}
+
+.app-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(circle at 50% 40%, #000, transparent 85%);
+  opacity: 0.7;
+}
+
+.app.light .app-screen::before { opacity: 0.28; }
+
+.v1view,
+.appview {
+  position: absolute;
+  inset: 0;
+}
+
+.v1view {
+  display: grid;
+  grid-template-columns: 1.35fr 0.9fr;
+  grid-template-rows: auto 1fr;
+  gap: 14px;
+  padding: 22px;
+  overflow: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 0.8, 0.2, 1), visibility 0s linear 0.45s;
+}
+
+.appview {
+  display: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.012);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 0.8, 0.2, 1), visibility 0s linear 0.5s;
+}
+
+.has-v2 .v1view {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.975);
+  transition: opacity 0.35s ease, transform 0.45s ease, visibility 0s linear 0.35s;
+}
+
+.has-v2 .appview {
+  display: grid;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 0.8, 0.2, 1), visibility 0s;
+}
+
+.v1view .terminal-mini {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  border: 1px solid #2a2a30;
+  border-radius: 12px;
+  background: #0b0d10;
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+.term-mini-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-bottom: 1px solid #232327;
+  background: #101216;
+  color: #7d8794;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+
+.term-mini-head span { color: #b9b6bd; }
+.term-mini-head code { color: #7d8794; font-size: 9.5px; background: none; border: 0; padding: 0; }
+
+.v1view pre {
+  margin: 0;
+  padding: 14px 16px;
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: #b8b8be;
+  overflow-x: auto;
+}
+
+.v1view .com { color: #6e7681; }
+.v1view .kw { color: #ff7b72; }
+.v1view .str { color: #a5d6a7; }
+.v1view .fn { color: #79c0ff; }
+.v1view .out { color: #c9d1d9; }
+
+.notification {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 20px 20px 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: rgba(38, 38, 42, 0.94);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  animation: notifIn 0.7s cubic-bezier(0.22, 0.8, 0.2, 1) both;
+}
+
+@keyframes notifIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.notif-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 18px;
+  box-shadow: 0 6px 20px rgba(10, 132, 255, 0.35);
+}
+
+.notif-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.notif-title { font-size: 11.5px; font-weight: 600; color: #fff; }
+.notif-msg { font-size: 12.5px; color: #d1d1d6; }
+.notif-time { margin-left: auto; color: #8e8e93; font-family: var(--font-mono); font-size: 9.5px; }
+
+.v1note {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.022);
+  color: #8e8e93;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.v1note code { font-size: 10px; }
+
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px rgba(48, 209, 88, 0.7);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--app-panel);
+  border-right: 1px solid var(--app-border);
+}
+
+.side-search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 12px 8px;
+}
+
+.side-search .search-ico {
+  padding-left: 4px;
+  color: var(--app-muted);
+  font-size: 14px;
+}
+
+.side-search input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  outline: none;
+  background: var(--app-input);
+  color: var(--app-text);
+  font-size: 12px;
+}
+
+.side-search input::placeholder { color: var(--app-dim); }
+.side-search input:focus { border-color: var(--app-accent); }
+
+.person-btn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--app-text-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: width 0.25s ease, padding 0.25s ease, opacity 0.2s, visibility 0.2s, background 0.2s;
+}
+
+.person-btn.is-off {
+  width: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.has-v5 .person-btn { width: 28px; height: 28px; padding: 0; margin: 0; border: 1px solid var(--app-border); opacity: 1; visibility: visible; }
+
+.contact-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 8px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a40 transparent;
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--app-text);
+  text-align: left;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.15s ease;
+}
+
+.contact:hover { background: var(--app-hover); }
+
+.contact.active {
+  background: var(--app-selected);
+  color: #fff;
+}
+
+.contact-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 0;
+  height: 34px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0;
+  border-radius: 50%;
+  transition: width 0.35s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.25s ease;
+}
+
+.has-v4 .contact-avatar { width: 34px; opacity: 1; }
+
+.contact-main { min-width: 0; flex: 1; }
+.contact-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.contact-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.contact-time { flex: none; color: var(--app-muted); font-family: var(--font-mono); font-size: 9.5px; }
+.contact-preview {
+  display: block;
+  margin-top: 2px;
+  color: var(--app-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contact.active .contact-time,
+.contact.active .contact-preview { color: #bdd7ff; }
+
+.side-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--app-border);
+  color: #6f6f78;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+
+.side-foot .live-dot { width: 5px; height: 5px; }
+
+.chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--app-bg);
+}
+
+.chat-header {
+  flex: none;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-bg);
+}
+
+.header-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 0;
+  height: 34px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 50%;
+  opacity: 0;
+  transition: width 0.35s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.25s ease;
+}
+
+.has-v4 .header-avatar { width: 34px; opacity: 1; }
+
+.header-titles { flex: 1; min-width: 0; }
+.header-titles h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header-sub {
+  display: block;
+  overflow: hidden;
+  margin-top: 1px;
+  color: var(--app-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+
+.header-actions > * {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--app-text-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: width 0.25s ease, padding 0.25s ease, opacity 0.2s, visibility 0.2s, background 0.2s;
+}
+
+.header-actions > .text-btn {
+  width: auto;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+.header-actions > .v4-only,
+.header-actions > .v5-only {
+  width: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.has-v4 .header-actions > .v4-only { width: auto; height: 28px; padding: 0 10px; opacity: 1; visibility: visible; }
+.has-v5 .header-actions > .v4-only { width: 0; height: 0; padding: 0; opacity: 0; visibility: hidden; }
+
+.has-v5 .header-actions > .v5-only {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  opacity: 1;
+  visibility: visible;
+}
+
+.header-actions > *:hover { background: var(--app-hover); }
+.header-actions > *:is(.v4-only, .v5-only):hover { background: transparent; }
+
+.header-actions .icon-btn.small { width: 24px; height: 24px; font-size: 11px; }
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--app-text-2);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-btn.small { width: 24px; height: 24px; font-size: 11px; }
+
+.chat-search-bar {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-bg);
+}
+
+.chat-search-bar input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  outline: none;
+  background: var(--app-input);
+  color: var(--app-text);
+  font-size: 12px;
+}
+
+.chat-search-bar input:focus { border-color: var(--app-accent); }
+
+.chat-count {
+  flex: none;
+  min-width: 42px;
+  color: var(--app-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-align: right;
+}
+
+.chat-search-bar .icon-btn.small { width: 24px; height: 24px; }
+
+.chat-search-bar.open { display: flex; }
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 14px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a40 transparent;
+}
+
+.date-sep { text-align: center; margin: 14px 0 12px; }
+
+.date-sep span {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--app-panel-2);
+  color: var(--app-muted);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.bubble-row {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 2px;
+}
+
+.bubble-row[hidden] { display: none; }
+
+.bubble {
+  max-width: min(82%, 430px);
+  padding: 8px 12px 6px;
+  border-radius: 16px;
+  border-bottom-left-radius: 5px;
+  background: var(--app-bubble);
+  color: var(--app-bubble-text);
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.bubble.continued { border-top-left-radius: 4px; }
+.bubble-row.continued { margin-bottom: 0; }
+
+.bubble .sender {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.bubble .msg-text { white-space: pre-wrap; }
+.bubble .time {
+  display: block;
+  margin-top: 2px;
+  color: var(--app-bubble-time);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-align: right;
+}
+
+.bubble.is-match {
+  outline: 2px solid rgba(10, 132, 255, 0.7);
+  outline-offset: 1px;
+}
+
+.bubble.is-new { animation: bubbleIn 0.35s ease-out; }
+
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(7px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.bubble-row.is-new { animation: bubbleRowIn 0.35s ease-out; }
+
+@keyframes bubbleRowIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.scroll-latest {
+  position: absolute;
+  right: 18px;
+  bottom: 78px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  background: #3a3a40;
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(7px);
+  transition: opacity 0.2s ease, transform 0.25s ease, visibility 0s linear 0.2s;
+}
+
+.scroll-latest.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.2s ease, transform 0.25s ease, visibility 0s;
+}
+
+.has-v4 .scroll-latest.v4-only {
+  width: 34px;
+  height: 34px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(7px);
+  pointer-events: none;
+}
+
+.has-v4 .scroll-latest.v4-only.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+}
+
+.scroll-latest:hover { background: var(--blue); }
+
+.empty-state {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  color: var(--app-muted);
+  text-align: center;
+}
+
+.empty-state[hidden] { display: none; }
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 6px;
+  border: 1px solid var(--app-border);
+  border-radius: 50%;
+  background: var(--app-panel);
+  color: var(--app-muted);
+  font-size: 20px;
+}
+
+.empty-state strong { color: var(--app-text-2); font-size: 13px; }
+.empty-state > span { max-width: 280px; font-size: 11px; line-height: 1.5; }
+
+.app-status {
+  flex: none;
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  border-top: 1px solid var(--app-border);
+  background: var(--app-panel);
+  color: var(--app-dim);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+}
+
+.status-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.status-right { white-space: nowrap; }
+.status-dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--green);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.status-dot.is-syncing {
+  background: var(--amber);
+  box-shadow: 0 0 10px rgba(255, 159, 10, 0.8);
+}
+
+/* ---------- version component visibility ---------- */
+
+.side-search { display: none; }
+
+.has-v4 .side-search { display: flex; }
+
+.v2-only, .v3-only, .v4-only, .v5-only {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.has-v2 .v2-only,
+.has-v3 .v3-only,
+.has-v4 .v4-only,
+.has-v5 .v5-only {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* ---------- build log ---------- */
+
+.build-log {
+  width: 100%;
+  max-width: 760px;
+  margin: 12px auto 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: #6e7681;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.5;
+  transition: opacity 0.3s ease;
+}
+
+.bl-prompt { color: #b9b6bd; white-space: nowrap; }
+.bl-prompt span { color: #7ee787; }
+.bl-detail { display: flex; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bl-hash { flex: none; color: var(--accent); transition: color 0.4s ease; }
+.bl-detail span:last-child { overflow: hidden; text-overflow: ellipsis; }
+
+.build-log.is-changing { animation: blIn 0.45s ease; }
+
+@keyframes blIn {
+  from { opacity: 0.35; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- chapters ---------- */
+
+.chapters {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+}
+
+.chapter {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(18px);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 0.8, 0.2, 1), visibility 0s linear 0.55s;
+}
+
+.chapter.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 0.8, 0.2, 1), visibility 0s;
+}
+
+.chapter-inner {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 0 30px;
+  scrollbar-width: none;
+}
+
+.chapter-inner::-webkit-scrollbar { display: none; }
+
+.chap-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.chap-num {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.4s ease;
+}
+
+.chap-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  margin-left: auto;
+  text-align: right;
+}
+
+.chap-tag {
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  transition: color 0.4s ease, border-color 0.4s ease;
+}
+
+.chap-ref {
+  color: #63686f;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.chap-ref code { color: #9aa0a8; font-size: 9px; background: none; border: 0; padding: 0; }
+
+.chap-kicker {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: color 0.4s ease;
+}
+
+.chapter h2 {
+  max-width: 19ch;
+  margin: 0 0 14px;
+  font-size: clamp(27px, 2.65vw, 40px);
+  line-height: 1.01;
+  letter-spacing: -0.045em;
+  font-weight: 620;
+}
+
+.chap-lede {
+  max-width: 62ch;
+  margin: 0 0 18px;
+  color: #9ea0a7;
+  font-size: 12.5px;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+}
+
+.features {
+  margin: 0 0 16px;
+  padding: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  list-style: none;
+}
+
+.features li {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.feat-k {
+  color: #c9ccd1;
+  font-weight: 600;
+}
+
+.feat-v { color: #8b8f96; }
+.feat-v code { font-size: 9.5px; color: #a9c6ea; }
+.feat-still .feat-k { color: var(--amber); }
+
+.source {
+  margin-bottom: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  background: #0b0d10;
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+}
+
+.source-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 8px 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: #0e1013;
+}
+
+.source-tabs {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.source-tabs::-webkit-scrollbar { display: none; }
+
+.source-tab {
+  flex: none;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6e7681;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.source-tab:hover { color: #c9d1d9; }
+
+.source-tab.active {
+  color: #e6edf3;
+  background: rgba(255, 255, 255, 0.065);
+}
+
+.copy-btn {
+  flex: none;
+  padding: 4px 7px;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  background: #161b22;
+  color: #8b949e;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.copy-btn:hover { color: #fff; border-color: #58a6ff; }
+.copy-btn.copied { color: #7ee787; border-color: #238636; }
+
+.source-panes { overflow: hidden; }
+
+.source-panel pre {
+  max-height: 290px;
+  margin: 0;
+  padding: 12px 14px 14px;
+  overflow: auto;
+  color: #c9d1d9;
+  font-size: 10px;
+  line-height: 1.62;
+  tab-size: 2;
+}
+
+.source-panel code { font-size: inherit; color: inherit; background: none; border: 0; padding: 0; }
+
+.source-panel .kw { color: #ff7b72; }
+.source-panel .str { color: #a5d6a7; }
+.source-panel .fn { color: #79c0ff; }
+.source-panel .com { color: #6e7681; }
+.source-panel .op { color: #ff9f0a; }
+.source-panel .n { color: #79c0ff; }
+
+.source-foot {
+  padding: 7px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+  background: #0d1014;
+  color: #6e7681;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+}
+
+.chap-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025);
+  color: #6f747d;
+  font-size: 10px;
+}
+
+.chap-delta > span:first-child {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 20;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #5f636b;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.hint-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.hint-line i {
+  position: absolute;
+  left: -1px;
+  top: -40%;
+  width: 3px;
+  height: 40%;
+  background: var(--accent);
+  animation: cue 2.4s ease-in-out infinite;
+}
+
+.hint.is-hidden { opacity: 0; }
+
+/* ---------- modals ---------- */
+
+.modal-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(3px);
+  pointer-events: auto;
+}
+
+.modal-backdrop[hidden] { display: none; }
+
+.settings-modal,
+.contacts-modal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: min(92vw, 520px);
+  max-width: calc(100% - 24px);
+  max-height: min(86svh, 560px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  background: var(--app-bg);
+  color: var(--app-text);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%) scale(0.98);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.settings-modal { height: min(82svh, 480px); }
+.contacts-modal { width: min(94vw, 560px); max-height: min(84svh, 560px); }
+
+.settings-modal[hidden],
+.contacts-modal[hidden] { display: none; }
+
+.settings-modal.open,
+.contacts-modal.open {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: auto;
+}
+
+.modal-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.modal-head h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+
+.modal-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--app-border);
+  background: transparent;
+  color: var(--app-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.modal-close:hover { background: var(--app-hover); color: var(--app-text); }
+
+.settings-tabs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 7px 12px 0;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.settings-tabs button {
+  padding: 8px 11px 9px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--app-muted);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.settings-tabs button:hover { color: var(--app-text-2); }
+.settings-tabs button.active { color: var(--app-text); border-bottom-color: var(--blue); font-weight: 600; }
+
+.settings-pages { min-height: 0; overflow-y: auto; padding: 6px 16px 14px; scrollbar-width: thin; }
+
+.settings-page[hidden] { display: none; }
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  font-size: 11.5px;
+}
+
+.setting-label { color: var(--app-text-2); }
+.setting-control { display: flex; align-items: center; gap: 10px; }
+
+.setting-control input[type="range"] {
+  width: 140px;
+  accent-color: var(--blue);
+}
+
+.setting-control output {
+  min-width: 38px;
+  color: var(--app-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-align: right;
+}
+
+.setting-row.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--app-text-2);
+}
+
+.setting-row.check input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 2px 0 0;
+  accent-color: var(--blue);
+}
+
+.setting-logpath {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 9px;
+  background: var(--app-panel);
+  color: var(--app-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  word-break: break-all;
+}
+
+.setting-help {
+  margin: 14px 0 10px;
+  color: var(--app-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 8px 0 16px;
+}
+
+.theme-option {
+  padding: 10px 8px;
+  border: 1px solid var(--app-border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--app-text-2);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-option:hover { background: var(--app-hover); }
+.theme-option.active { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+
+.theme-preview {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-panel);
+}
+
+.tp-bar { display: flex; align-items: center; gap: 6px; }
+.tp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+.tp-line { width: 60%; height: 6px; border-radius: 999px; background: var(--app-panel-2); }
+.tp-row { display: flex; align-items: center; gap: 8px; }
+.tp-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+.tp-row.me { justify-content: flex-end; }
+.tp-lines { display: flex; flex: 1; flex-direction: column; gap: 4px; }
+.tp-lines i { display: block; width: 100%; height: 6px; border-radius: 999px; background: var(--app-panel-2); }
+.tp-row.me .tp-lines i { background: var(--blue); }
+.tp-row.me { justify-content: flex-end; }
+
+.modal-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-muted);
+  font-size: 10px;
+}
+
+.about-app { font-size: 19px; font-weight: 650; letter-spacing: -0.03em; }
+.about-version { margin-top: 2px; color: var(--app-muted); font-family: var(--font-mono); font-size: 10px; }
+.about-desc { margin: 12px 0 14px; color: var(--app-text-2); font-size: 11.5px; line-height: 1.55; }
+.about-link { display: inline-flex; gap: 6px; color: var(--blue); font-size: 11.5px; }
+.about-meta {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-muted);
+  font-size: 10px;
+}
+
+.contacts-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 14px 16px 16px;
+  overflow-y: auto;
+}
+
+.contacts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 220px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--app-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.contact-row:hover { background: var(--app-hover); }
+.contact-row.active { background: var(--app-panel-2); box-shadow: inset 0 0 0 1px var(--app-border); }
+.contact-row .contact-avatar { width: 28px; height: 28px; opacity: 1; flex: none; }
+.contact-row .contact-main { flex: 1; min-width: 0; }
+.contact-row .contact-name { font-size: 11.5px; }
+.contact-row .contact-time { font-size: 9px; }
+
+.contact-form { display: flex; flex-direction: column; gap: 9px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > span { color: var(--app-muted); font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.field input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  outline: none;
+  background: var(--app-input);
+  color: var(--app-text);
+  font-size: 11.5px;
+}
+.field input:focus { border-color: var(--blue); }
+.contact-form-actions { display: flex; gap: 7px; }
+.contact-form-actions .btn { flex: 1; }
+.contact-delete {
+  align-self: flex-start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: #ff6b5e;
+  font-size: 10px;
+  cursor: pointer;
+}
+.contact-delete:hover { text-decoration: underline; }
+.contact-hint { margin: 0; color: var(--app-muted); font-size: 9.5px; line-height: 1.45; }
+
+.ctx-menu {
+  position: fixed;
+  z-index: 300;
+  min-width: 236px;
+  padding: 6px;
+  border: 1px solid var(--app-border);
+  border-radius: 11px;
+  background: var(--app-panel-2);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+}
+
+.ctx-menu[hidden] { display: none; }
+
+.ctx-menu button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--app-text);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ctx-menu button:hover { background: var(--app-hover); }
+.ctx-menu button + button { margin-top: 2px; }
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  z-index: 400;
+  max-width: calc(100% - 32px);
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: #0a84ff;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- coda ---------- */
+
+.coda {
+  position: relative;
+  padding: 120px 24px 60px;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: #05060a;
+}
+
+.coda-glow {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  width: 900px;
+  height: 900px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(10, 132, 255, 0.12), transparent 65%);
+  pointer-events: none;
+}
+
+.coda-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.coda .eyebrow { justify-content: center; }
+.coda h2 {
+  margin: 0;
+  font-size: clamp(44px, 7vw, 88px);
+  line-height: 0.94;
+  letter-spacing: -0.055em;
+  font-weight: 640;
+}
+
+.coda h2 em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  background: linear-gradient(100deg, #fff, #9ccbff 45%, #0a84ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.coda-lede {
+  max-width: 660px;
+  margin: 26px auto 0;
+  color: #9ea0a7;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.ref-table {
+  margin: 44px auto 36px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.018);
+  text-align: left;
+}
+
+.ref-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 1.25fr 1fr 1.6fr;
+  gap: 14px;
+  align-items: center;
+  padding: 11px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.ref-row:first-child { border-top: 0; }
+
+.ref-head {
+  color: #63686f;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ref-row > span:nth-child(1) { color: #d1d1d6; font-weight: 600; }
+.ref-row > span:not(:nth-child(1)) { color: #8b8f96; }
+.ref-row code { color: #79c0ff; font-size: 9.5px; }
+.ref-row br { color: #4a4e55; }
+
+.coda-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-top: 48px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: #5f636b;
+  font-size: 9.5px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.foot strong { color: #a1a1a6; font-weight: 500; }
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1180px) {
+  .pin {
+    grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
+    gap: 22px;
+    padding: 70px 28px 20px;
+  }
+
+  .chapter h2 { font-size: clamp(25px, 3vw, 34px); }
+  .features li { grid-template-columns: 104px minmax(0, 1fr); gap: 10px; }
+  .chap-lede { font-size: 12px; }
+  .app { max-width: 820px; }
+}
+
+@media (max-width: 980px) {
+  .hero { padding: 18px 20px 0; }
+  .hero-terminal { margin-top: 20px; }
+  .hero-strip { padding-bottom: 64px; }
+  .scroll-cue { display: none; }
+
+  .evolution { height: auto; }
+
+  .pin {
+    display: block;
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 46svh;
+    padding: 12px 14px 8px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    border-radius: 14px;
+  }
+
+  .build-log { display: none; }
+
+  .modal-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+  }
+
+  .chapters {
+    position: static;
+    height: auto;
+  }
+
+  .chapter {
+    position: relative;
+    display: flex;
+    min-height: 72svh;
+    opacity: 0.35;
+    transform: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .chapter.is-active {
+    opacity: 1;
+    transform: none;
+  }
+
+  .chapter-inner {
+    height: auto;
+    min-height: 70svh;
+    padding: 18px 22px 34px;
+  }
+
+  .topbar {
+    height: 50px;
+    padding: 0 16px;
+  }
+
+  .tb-sep,
+  .tb-rail-note,
+  .rail { display: none; }
+
+  .tb-right { margin-left: auto; }
+
+  .chapter-inner {
+    padding: 18px 22px 34px;
+  }
+
+  .chap-head { margin-bottom: 12px; }
+  .chap-num { font-size: 24px; }
+  .chapter h2 { max-width: 22ch; font-size: 27px; margin-bottom: 10px; }
+  .chap-lede { margin-bottom: 14px; font-size: 12px; }
+  .features { margin-bottom: 14px; }
+  .features li { grid-template-columns: 1fr; gap: 2px; padding: 7px 0; }
+  .source { margin-bottom: 12px; }
+  .source-panel pre { max-height: 210px; font-size: 9px; }
+  .chap-delta { display: none; }
+  .hint { display: none; }
+
+  .app-titlebar { height: 38px; }
+  .app-meta { display: none; }
+  .app-status { font-size: 8px; }
+  .app-screen { min-height: 0; }
+
+  .appview { grid-template-columns: 36% 1fr; }
+  .contact-preview { display: none; }
+  .contact-name { font-size: 11.5px; }
+  .contact-time { font-size: 9px; }
+  .chat-header { height: 54px; padding: 0 10px; }
+  .header-sub { font-size: 10px; }
+  .header-actions > .text-btn { display: none; }
+  .bubble { max-width: 88%; font-size: 12px; }
+  .messages { padding: 12px 10px 18px; }
+  .side-search { padding: 10px 10px 6px; }
+  .side-foot span:first-child { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+
+  .settings-modal,
+  .contacts-modal {
+    width: min(94vw, 520px);
+    max-height: 88svh;
+  }
+
+  .settings-modal { height: min(84svh, 460px); }
+
+  .modal-foot span { display: none; }
+}
+
+@media (max-width: 620px) {
+  .nav-links a:not(.nav-cta) { display: none; }
+  .nav-cta { padding: 7px 11px; font-size: 11.5px; }
+  .hero-title { font-size: clamp(3rem, 17vw, 5.2rem); }
+  .hero-sub { margin-top: 22px; font-size: 14px; }
+  .hero-actions { margin-top: 24px; }
+  .btn { min-height: 42px; padding: 11px 17px; font-size: 12.5px; }
+  .hero-terminal { display: none; }
+  .hero-strip { margin-top: 12px; padding: 14px 0 84px; }
+  .hero-strip-note { display: none; }
+  .hero-tags span { font-size: 9px; padding: 4px 7px; }
+
+  .stage { height: 42svh; padding: 10px 10px 6px; }
+  .chapters { top: 42svh; }
+  .chapter-inner { padding: 16px 18px 30px; }
+  .chap-num { font-size: 21px; }
+  .chap-ref { font-size: 8.5px; }
+  .chapter h2 { font-size: 24px; }
+  .chap-lede { font-size: 11.5px; }
+  .features li { font-size: 10px; }
+  .source-tab { font-size: 8.5px; }
+  .source-panel pre { font-size: 8.5px; line-height: 1.55; }
+  .source-foot { font-size: 8px; }
+  .app-titlebar { height: 34px; }
+  .app-title { font-size: 10.5px; }
+  .app-lights i { width: 8px; height: 8px; }
+  .app-status { min-height: 24px; padding: 0 10px; }
+  .status-right { display: none; }
+  .chat-header { height: 50px; }
+  .header-titles h2 { font-size: 13px; }
+  .header-sub { font-size: 9.5px; }
+  .header-actions > .text-btn { display: none; }
+  .header-actions > .v4-only,
+  .header-actions > .v5-only { width: 0; height: 0; }
+  .has-v4 .header-actions > .v4-only,
+  .has-v5 .header-actions > .v5-only { width: 26px; height: 26px; }
+  .header-actions { gap: 4px; }
+  .bubble { max-width: 90%; font-size: 11.5px; padding: 7px 10px 5px; }
+  .bubble .time { font-size: 8.5px; }
+  .messages { padding: 10px 8px 16px; }
+  .contact { padding: 8px; }
+  .contact-name { font-size: 11px; }
+  .contact-time { font-size: 9px; }
+  .side-foot { font-size: 8px; }
+  .v1view { grid-template-columns: 1fr; padding: 14px; }
+  .v1view .terminal-mini { grid-column: 1; grid-row: 1; }
+  .notification { grid-column: 1; grid-row: 2; margin: 0; }
+  .v1note { grid-column: 1; grid-row: 3; }
+  .v1view pre { font-size: 9px; }
+  .notif-title { font-size: 10.5px; }
+  .notif-msg { font-size: 11.5px; }
+  .settings-modal,
+  .contacts-modal { width: 100%; max-width: none; max-height: 90svh; border-radius: 16px 16px 0 0; left: 50%; top: auto; bottom: 0; transform: translate(-50%, 20px); }
+  .settings-modal.open,
+  .contacts-modal.open { transform: translate(-50%, 0); }
+  .settings-modal { height: 82svh; }
+  .modal-head { padding: 14px 16px 12px; }
+  .settings-tabs { padding: 6px 10px 0; }
+  .settings-pages { padding: 4px 14px 12px; }
+  .setting-row { gap: 12px; }
+  .setting-control input[type="range"] { width: 110px; }
+  .theme-options { grid-template-columns: 1fr 1fr; }
+  .theme-option:last-child { grid-column: 1 / -1; }
+  .modal-foot { padding: 10px 16px; }
+  .coda { padding: 90px 20px 40px; }
+  .ref-row { grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 11px 14px; }
+  .ref-head { display: none; }
+  .ref-row > span:nth-child(5) { display: none; }
+  .foot { margin-top: 34px; }
+}
+
+@media (max-height: 760px) and (min-width: 981px) {
+  .pin { padding-top: 66px; }
+  .app { height: clamp(390px, 60svh, 540px); }
+  .build-log { font-size: 9px; }
+  .chapter-inner { padding-top: 4px; }
+  .chapter h2 { font-size: clamp(24px, 2.4vw, 32px); }
+  .chap-lede { margin-bottom: 12px; }
+  .features li { padding: 6px 0; }
+  .source-panel pre { max-height: 230px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<nav aria-label="Page"><div class="w"><b>ssh-message-sync</b><button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button><a class="hide" href="#features">Features</a><a href="#setup">Setup</a><a class="hide" href="#specs">Specs</a><a href="https://github.com/brgjr10/ssh-message-sync">GitHub</a><button class="theme-toggle" aria-label="Toggle theme" title="Theme">🌓</button></div></nav>
+
+<header><section class="w c">
+<img src="https://raw.githubusercontent.com/brgjr10/ssh-message-sync/v5/sms-viewer-dist/sms-viewer.svg" class="icon" alt="ssh-message-sync icon" width="104" height="104">
+<h1>Your texts.<br>On your desktop.</h1>
+<p class="lead">ssh-message-sync sends incoming iPhone messages to your Linux computer over SSH. No cloud service in between.</p>
+<a class="btn" href="#setup">Get started</a><a class="more" href="https://github.com/brgjr10/ssh-message-sync">View source ›</a>
+<div class="stage">
+ <div class="phone" aria-label="Phone preview"><div class="island"></div><div class="who">Sam Example</div><div class="msgs" id="pm"><div class="b">Are we still on for tonight?</div></div></div>
+ <div class="win" aria-label="Desktop viewer preview"><div class="tb"><i></i><i></i><i></i><span>SMS Viewer</span></div>
+  <div class="body"><div class="side"><div class="search">Search</div><div class="row"><div><b>Sam Example</b></div><div id="pv">Are we still on for tonight?</div></div></div>
+  <div class="chat"><div class="who">From: Sam Example</div><div class="msgs" id="dm"><div class="b">Are we still on for tonight?</div></div></div></div>
+  <div class="note" id="note" hidden><b>Text from Sam Example</b><div id="nt"></div></div></div>
+</div>
+<form id="f"><input id="t" aria-label="Message to send" placeholder="Type a text from Sam" maxlength="160" autocomplete="off"><button class="btn">Send</button></form>
+<p class="small" id="st" aria-live="polite">A simulation of the flow. The window is an illustration, and nothing is sent.</p>
+</section></header>
+
+<section class="alt" id="features"><div class="w">
+<h2 class="c">Simple by design.</h2>
+<div class="grid">
+<div class="tile"><h3>Sent over SSH.</h3><p>Your phone runs one script on your computer. The connection is encrypted, and you control both ends.</p></div>
+<div class="tile"><h3>Names, not numbers.</h3><p>A small contact manager matches numbers to names. You can import them from an iCloud export.</p></div>
+<div class="tile"><h3>Notified right away.</h3><p>Each message raises a desktop notification with the sender and text.</p></div>
+<div class="tile"><h3>Yours to keep.</h3><p>Messages are saved in plain monthly log files on your own machine.</p></div>
+<div class="tile"><h3>A familiar viewer.</h3><p>A dark, two-column app with conversations on the left and message bubbles on the right.</p></div>
+<div class="tile"><h3>Open and hackable.</h3><p>Three shell scripts and one Python file. Read all of it in a sitting.</p></div>
+</div></div></section>
+
+<section id="setup"><div class="w c">
+<h2>Set it up.</h2>
+<div class="seg" role="tablist" id="seg"><button role="tab">Computer</button><button role="tab">Viewer</button><button role="tab">iPhone</button></div>
+<div class="panel" role="tabpanel" style="text-align:left">
+<p>These commands are for Ubuntu or Debian. Install the tools, start SSH and get the project.</p>
+<pre>sudo apt install git jq libnotify-bin openssh-server python3-pip
+sudo systemctl enable --now ssh
+git clone https://github.com/brgjr10/ssh-message-sync ~/ssh-message-sync
+cd ~/ssh-message-sync
+./sms-contact-manager.sh add "330-555-0142" "Sam Example"</pre>
+</div>
+<div class="panel" role="tabpanel" style="text-align:left" hidden>
+<p>The viewer runs on PySide6 with your system Python. The pip flag overrides the system package protection on newer releases, for your user only.</p>
+<pre>/usr/bin/python3 -m pip install --user --break-system-packages PySide6
+cd ~/ssh-message-sync
+./sms-viewer-dist/install.sh
+sms-viewer</pre>
+</div>
+<div class="panel" role="tabpanel" style="text-align:left" hidden>
+<p>1. In Shortcuts, create a Message automation that runs immediately.</p>
+<p>2. Base64 encode the sender, recipients, and message, with line breaks set to None.</p>
+<p>3. Add Run Script Over SSH with your computer's address and username. Add the phone's SSH key to <code>~/.ssh/authorized_keys</code>.</p>
+<p>4. Run this script, inserting the three encoded values.</p>
+<pre>~/ssh-message-sync/sms-notify.sh "SENDER_BASE64" "RECIPIENTS_BASE64" "MESSAGE_BASE64"</pre>
+<p class="small" style="margin-top:12px">Menu names vary by iOS version. See the <a href="https://github.com/brgjr10/ssh-message-sync#setup-ssh">screenshots in the README</a>. Use SSH only on your home network or a VPN, since this key can run any command as you.</p>
+</div>
+</div></section>
+
+<section class="alt" id="specs"><div class="w">
+<h2>Specs.</h2>
+<dl>
+<div><dt>Phone</dt><dd>iPhone with the Shortcuts app</dd></div>
+<div><dt>Computer</dt><dd>Linux with a desktop session, reachable from the phone over SSH</dd></div>
+<div><dt>Needs</dt><dd>OpenSSH server, jq, notify-send, Python 3 and PySide6</dd></div>
+<div><dt>Storage</dt><dd>Logs in <code>~/.local/share/sms-notify/logs</code>, unencrypted</dd></div>
+<div><dt>Receive only</dt><dd>You can't reply from the computer.</dd></div>
+<div><dt>Viewer</dt><dd>Auto-refreshes while open, searches conversations by name or message text, manages contacts in-app, and scrolls smoothly with long-hover highlights and edge bounce.</dd></div>
+</dl></div></section>
+
+<main class="evolution" id="evolution">
+  <div class="pin">
+    <div class="topbar">
+      <div class="tb-left">
+        <span class="tb-dot" aria-hidden="true"></span>
+        <span class="tb-repo">ssh-message-sync</span>
+        <span class="tb-sep" aria-hidden="true">/</span>
+        <span id="tbBuild">v1 · the pipe</span>
+      </div>
+      <div class="tb-right">
+        <button type="button" id="replay" class="replay-btn" aria-label="Replay from version 1">Replay</button>
+        <span id="progressLabel">01 / 05</span>
+        <span class="tb-rail-note" aria-hidden="true">scroll</span>
+      </div>
+      <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+    </div>
+
+    <div class="rail" id="rail" aria-label="Jump to a version">
+      <button type="button" data-jump="1" aria-label="Version 1: the pipe"><span>01</span></button>
+      <button type="button" data-jump="2" aria-label="Version 2: the first window"><span>02</span></button>
+      <button type="button" data-jump="3" aria-label="Version 3: group chat"><span>03</span></button>
+      <button type="button" data-jump="4" aria-label="Version 4: the messenger"><span>04</span></button>
+      <button type="button" data-jump="5" aria-label="Version 5: settings and polish"><span>05</span></button>
+    </div>
+
+    <div class="stage">
+      <div class="app" id="app" data-v="1">
+        <div class="app-shell">
+          <div class="app-titlebar">
+            <div class="app-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="app-title"><span id="appName">sms-notify</span> <span class="app-ver" id="appVer">v1</span></div>
+            <div class="app-meta" id="appMeta">bash · 1 file + binary</div>
+          </div>
+
+          <div class="app-screen">
+            <div class="v1view" id="v1view">
+              <div class="terminal-mini">
+                <div class="term-mini-head"><span>bash</span><code>sms-notify.sh</code></div>
+<pre><span class="com"># incoming SMS over SSH</span>
+<span class="kw">$</span> ./sms-notify.sh <span class="str">"TW9t"</span> <span class="str">"SGVhbCBhcmUgeW91ZyB0aGVtZQ=="</span>
+<span class="out">[2026-12-24 09:12:00] From: 5551234567 (Mom) | Hey, are you getting my texts?</span>
+<span class="out">Wrote log: ~/.local/share/sms-notify/logs/2026-12.log</span>
+<span class="out">notify-send: Text from Mom</span></pre>
+              </div>
+
+              <div class="notification" role="status">
+                <div class="notif-icon" aria-hidden="true">✉</div>
+                <div class="notif-body">
+                  <span class="notif-title">Text from Mom</span>
+                  <span class="notif-msg">Hey, are you getting my texts?</span>
+                </div>
+                <span class="notif-time">9:12</span>
+              </div>
+
+              <div class="v1note"><span class="live-dot" aria-hidden="true"></span> viewer shipped as <code>sms-viewer-dist/sms-viewer.bin</code> — no Python source in the repo yet</div>
+            </div>
+
+            <div class="appview" id="appview">
+              <aside class="sidebar">
+                <div class="side-search">
+                  <span class="search-ico" aria-hidden="true">⌕</span>
+                  <input id="sideSearch" type="text" placeholder="Search" aria-label="Search conversations" autocomplete="off">
+                  <button type="button" class="icon-btn person-btn v5-only" id="personBtn" aria-label="Contacts">👤</button>
+                </div>
+                <div class="contact-list" id="contactList" role="listbox" aria-label="Conversations"></div>
+                <div class="side-foot">
+                  <span>~/.local/share/sms-notify/logs</span>
+                  <span class="live-dot" id="sideLive" aria-hidden="true"></span>
+                </div>
+              </aside>
+
+              <main class="chat" id="chatPane">
+                <header class="chat-header">
+                  <div class="header-avatar v4-only" id="headerAvatar" aria-hidden="true">M</div>
+                  <div class="header-titles">
+                    <h2 id="headerTitle">From: Mom</h2>
+                    <span id="headerSub" class="header-sub"></span>
+                  </div>
+                  <div class="header-actions">
+                    <button type="button" class="text-btn v4-only" id="contactsHeaderBtn">Contacts</button>
+                    <button type="button" class="icon-btn v5-only" id="addBtn" aria-label="Add contact">+</button>
+                    <button type="button" class="icon-btn v5-only" id="gearBtn" aria-label="Settings">⚙</button>
+                    <button type="button" class="icon-btn v5-only" id="chatSearchBtn" aria-label="Search messages">⌕</button>
+                  </div>
+                </header>
+
+                <div class="chat-search-bar v5-only" id="chatSearchBar">
+                  <span class="search-ico" aria-hidden="true">⌕</span>
+                  <input id="chatSearch" type="text" placeholder="Search messages" aria-label="Search messages" autocomplete="off">
+                  <span class="chat-count" id="chatCount"></span>
+                  <button type="button" class="icon-btn small" id="chatSearchClose" aria-label="Close search">✕</button>
+                </div>
+
+                <div class="messages" id="messages" role="log" aria-live="polite"></div>
+                <button type="button" class="scroll-latest v4-only" id="scrollLatest" aria-label="Scroll to latest message">↓</button>
+
+                <div class="empty-state" id="emptyState" hidden>
+                  <div class="empty-icon" aria-hidden="true">✉</div>
+                  <strong id="emptyTitle">No conversation selected</strong>
+                  <span id="emptyHint">Pick a conversation from the sidebar, or wait for a new message.</span>
+                </div>
+              </main>
+            </div>
+          </div>
+
+          <div class="app-status">
+            <span class="status-left"><span class="status-dot" id="statusDot" aria-hidden="true"></span> <span id="statusText">notify-send · logs/2026-12.log</span></span>
+            <span class="status-right" id="statusRight">1 log file</span>
+          </div>
+        </div>
+
+        <div class="modal-layer" id="modalLayer">
+          <div class="modal-backdrop" id="settingsBackdrop" hidden></div>
+
+          <div class="settings-modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+            <div class="modal-head">
+              <h3 id="settingsTitle">Settings</h3>
+              <button type="button" class="icon-btn small modal-close" data-close-settings aria-label="Close settings">✕</button>
+            </div>
+
+            <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+              <button type="button" role="tab" aria-selected="true" data-settings-tab="general">General</button>
+              <button type="button" role="tab" aria-selected="false" data-settings-tab="theme">Theme</button>
+              <button type="button" role="tab" aria-selected="false" data-settings-tab="about">About</button>
+            </div>
+
+            <div class="settings-pages">
+              <section class="settings-page active" data-settings-page="general" role="tabpanel">
+                <label class="setting-row">
+                  <span class="setting-label">Auto-refresh interval</span>
+                  <span class="setting-control"><input type="range" id="settingRefresh" min="1" max="300" step="1" value="2"><output id="settingRefreshOut" for="settingRefresh">2 s</output></span>
+                </label>
+                <label class="setting-row check">
+                  <input type="checkbox" id="settingAutoOpen" checked>
+                  <span>Open conversation from notification click</span>
+                </label>
+                <label class="setting-row check">
+                  <input type="checkbox" id="settingUnknown" checked>
+                  <span>Show unknown sender names as clickable in header</span>
+                </label>
+                <div class="setting-logpath">Log directory: <code>~/.local/share/sms-notify/logs</code></div>
+              </section>
+
+              <section class="settings-page" data-settings-page="theme" role="tabpanel" hidden>
+                <p class="setting-help">Application theme — changes this viewer only.</p>
+                <div class="theme-options" role="group" aria-label="Application theme">
+                  <button type="button" class="theme-option active" data-theme-option="dark">Dark</button>
+                  <button type="button" class="theme-option" data-theme-option="light">Light</button>
+                  <button type="button" class="theme-option" data-theme-option="system">System</button>
+                </div>
+                <div class="theme-preview" id="themePreview" aria-hidden="true">
+                  <div class="tp-bar"><span class="tp-dot"></span><span class="tp-line"></span></div>
+                  <div class="tp-row"><span class="tp-avatar">M</span><span class="tp-lines"><i></i><i></i></span></div>
+                  <div class="tp-row me"><span class="tp-lines"><i></i><i></i></span></div>
+                </div>
+              </section>
+
+              <section class="settings-page" data-settings-page="about" role="tabpanel" hidden>
+                <div class="about-app">SMS Viewer</div>
+                <div class="about-version">Version: v5</div>
+                <p class="about-desc">SMS app that receives messages over SSH, posts them to a dated log file, and displays them in a desktop viewer.</p>
+                <a class="about-link" href="https://github.com/brgjr10/ssh-message-sync" target="_blank" rel="noreferrer">github.com/brgjr10/ssh-message-sync <span aria-hidden="true">↗</span></a>
+                <div class="about-meta">Receive-only · No cloud · Plaintext logs · MIT License</div>
+              </section>
+            </div>
+
+            <div class="modal-foot">
+              <span>Settings persist with QSettings</span>
+              <button type="button" class="btn tiny primary" data-close-settings>Done</button>
+            </div>
+          </div>
+
+          <div class="modal-backdrop" id="contactsBackdrop" hidden></div>
+
+          <div class="contacts-modal" id="contactsModal" role="dialog" aria-modal="true" aria-labelledby="contactsTitle" hidden>
+            <div class="modal-head">
+              <h3 id="contactsTitle">Contacts</h3>
+              <button type="button" class="icon-btn small modal-close" data-close-contacts aria-label="Close contacts">✕</button>
+            </div>
+            <div class="contacts-body">
+              <div class="contacts-list" id="contactsList" role="listbox" aria-label="Contacts"></div>
+              <div class="contact-form">
+                <label class="field"><span>Name</span><input id="contactName" type="text" placeholder="Ada Lovelace" autocomplete="off"></label>
+                <label class="field"><span>Phone</span><input id="contactPhone" type="tel" placeholder="555 010 2030" autocomplete="off"></label>
+                <div class="contact-form-actions">
+                  <button type="button" class="btn tiny ghost" id="contactClear">Clear</button>
+                  <button type="button" class="btn tiny primary" id="contactSave">Add contact</button>
+                </div>
+                <button type="button" class="contact-delete" id="contactDelete">Delete selected contact</button>
+                <p class="contact-hint" id="contactHint">Select a contact to edit or remove it.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ctx-menu" id="ctxMenu" role="menu" aria-label="Message actions" hidden>
+            <button type="button" role="menuitem" data-ctx="copy">Copy message text</button>
+            <button type="button" role="menuitem" data-ctx="copyAll">Copy all messages in conversation</button>
+            <button type="button" role="menuitem" data-ctx="copySender">Copy sender</button>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <div class="build-log" id="buildLog" aria-hidden="true">
+        <div class="bl-prompt">$ <span id="blCmd">git switch v1</span></div>
+        <div class="bl-detail"><span class="bl-hash" id="blHash">b5aa55f</span> <span id="blDesc">sms-notify.sh + prebuilt viewer binary</span></div>
+      </div>
+      </div>
+    </div>
+
+    <div class="chapters" id="chapters">
+      <article class="chapter is-active" data-v="1">
+        <div class="chapter-inner">
+          <div class="chap-head">
+            <span class="chap-num">01</span>
+            <div class="chap-meta">
+              <span class="chap-tag">V1</span>
+              <span class="chap-ref">branch v1 · <code>b5aa55f</code></span>
+            </div>
+          </div>
+          <p class="chap-kicker">The pipe</p>
+          <h2>A message, a log line, a notification.</h2>
+          <p class="chap-lede">iOS forwards an SMS over SSH as Base64 strings. <code>sms-notify.sh</code> decodes them, resolves the contact, appends one line to a dated log, and fires a desktop notification. The viewer exists only as a compiled binary — no Python source in the repo yet.</p>
+
+          <ul class="features">
+            <li><span class="feat-k">Two args</span><span class="feat-v"><code>&lt;b64-sender&gt; &lt;b64-message&gt;</code> decoded with <code>base64 -d</code></span></li>
+            <li><span class="feat-k">Contact lookup</span><span class="feat-v">Digits only, strip a leading 1, then <code>contacts.json</code> number → name</span></li>
+            <li><span class="feat-k">Dated log</span><span class="feat-v"><code>~/.local/share/sms-notify/logs/YYYY-MM.log</code>, one line per message</span></li>
+            <li><span class="feat-k">Notification</span><span class="feat-v"><code>notify-send -i mail-message-new</code>, ready for a desktop-entry hint</span></li>
+          </ul>
+
+          <div class="source" data-tabs>
+            <div class="source-head">
+              <div class="source-tabs" role="tablist" aria-label="Source files">
+                <button type="button" class="source-tab active" role="tab" aria-selected="true" data-tab="s1">sms-notify.sh</button>
+              </div>
+              <button type="button" class="copy-btn" data-copy>Copy</button>
+            </div>
+            <div class="source-panes">
+              <div class="source-panel active" data-panel="s1" role="tabpanel">
+<pre><code><span class="com"># Log the message</span>
+LOG_FILE=<span class="str">"$LOG_DIR/$(date +%Y-%m).log"</span>
+TIMESTAMP=$(<span class="fn">date</span> <span class="str">'+%Y-%m-%d %H:%M:%S'</span>)
+<span class="kw">echo</span> <span class="str">"[$TIMESTAMP] From: $SENDER_NORM ($CONTACT_NAME) | $MSG"</span> <span class="op">&gt;&gt;</span> <span class="str">"$LOG_FILE"</span>
+
+<span class="com"># Trigger the desktop notification</span>
+<span class="fn">notify-send</span> -i mail-message-new <span class="str">"Text from $CONTACT_NAME"</span> <span class="str">"$MSG"</span></code></pre>
+                <div class="source-foot">v1 · b5aa55f · sms-notify.sh lines 33–39</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="chap-delta"><span>Before</span> shell + a prebuilt binary. The UI is a black box.</p>
+        </div>
+      </article>
+
+      <article class="chapter" data-v="2">
+        <div class="chapter-inner">
+          <div class="chap-head">
+            <span class="chap-num">02</span>
+            <div class="chap-meta">
+              <span class="chap-tag">V2</span>
+              <span class="chap-ref">branch v2 · <code>12bbd9c</code> · tag <code>V2</code></span>
+            </div>
+          </div>
+          <p class="chap-kicker">The first window</p>
+          <h2>The viewer gets source.</h2>
+          <p class="chap-lede">A PySide6 window reads every <code>YYYY-MM.log</code>, parses each line, groups messages by contact, and renders a sidebar of conversations beside a chat pane. It opens the last contacted person, or the contact passed with <code>--contact</code>, automatically.</p>
+
+          <ul class="features">
+            <li><span class="feat-k">load_messages()</span><span class="feat-v">Globs the log directory, parses each line, sorts by timestamp</span></li>
+            <li><span class="feat-k">parse_log_line()</span><span class="feat-v">Splits timestamp, <code>From:</code>, and message; understands <code>number (Name)</code></span></li>
+            <li><span class="feat-k">Sidebar + chat</span><span class="feat-v">Contact, preview, time, date; selectable speech bubbles; auto-scroll to newest</span></li>
+            <li><span class="feat-k">Entry points</span><span class="feat-v"><code>--contact</code> or <code>~/.local/share/sms-notify/last-contact</code></span></li>
+            <li class="feat-still"><span class="feat-k">Still absent</span><span class="feat-v">No search, contact editing, avatars, or group support</span></li>
+          </ul>
+
+          <div class="source" data-tabs>
+            <div class="source-head">
+              <div class="source-tabs" role="tablist" aria-label="Source files">
+                <button type="button" class="source-tab active" role="tab" aria-selected="true" data-tab="s2a">parse_log_line()</button>
+                <button type="button" class="source-tab" role="tab" aria-selected="false" data-tab="s2b">load_messages()</button>
+              </div>
+              <button type="button" class="copy-btn" data-copy>Copy</button>
+            </div>
+            <div class="source-panes">
+              <div class="source-panel active" data-panel="s2a" role="tabpanel">
+<pre><code><span class="kw">def</span> <span class="fn">parse_log_line</span>(line):
+    line = line.strip()
+    <span class="kw">if not</span> line:
+        <span class="kw">return</span> None
+    m = LINE_RE.match(line)
+    <span class="kw">if not</span> m:
+        <span class="kw">return</span> None
+    timestamp_str, from_part, message = m.groups()
+    from_part = from_part.strip()
+    fm = re.match(<span class="str">r"^(.*?)\s*\((.*?)\)\s*$"</span>, from_part)
+    <span class="kw">if</span> fm:
+        number, contact = fm.group(1).strip(), fm.group(2).strip()
+    <span class="kw">else</span>:
+        number, contact = from_part, from_part
+    <span class="kw">try</span>:
+        ts = datetime.strptime(timestamp_str.strip(), <span class="str">"%Y-%m-%d %H:%M:%S"</span>)
+    <span class="kw">except</span> ValueError:
+        ts = datetime.now()
+    <span class="kw">return</span> {
+        <span class="str">"timestamp"</span>: ts,
+        <span class="str">"time_str"</span>: ts.strftime(<span class="str">"%-I:%M %p"</span>),
+        <span class="str">"date_str"</span>: ts.strftime(<span class="str">"%b %d"</span>),
+        <span class="str">"number"</span>: number,
+        <span class="str">"contact"</span>: contact or number,
+        <span class="str">"message"</span>: message.strip(),
+    }</code></pre>
+                <div class="source-foot">v2 · 12bbd9c · sms-viewer/main.py lines 20–45</div>
+              </div>
+              <div class="source-panel" data-panel="s2b" role="tabpanel" hidden>
+<pre><code><span class="kw">def</span> <span class="fn">load_messages</span>():
+    conversations = {}
+    <span class="kw">if not</span> os.path.isdir(LOG_DIR):
+        <span class="kw">return</span> conversations
+    <span class="kw">for</span> path <span class="kw">in</span> sorted(glob.glob(os.path.join(LOG_DIR, <span class="str">"*.log"</span>))):
+        <span class="kw">with</span> open(path, <span class="str">"r"</span>, encoding=<span class="str">"utf-8"</span>, errors=<span class="str">"replace"</span>) <span class="kw">as</span> f:
+            <span class="kw">for</span> line <span class="kw">in</span> f:
+                parsed = parse_log_line(line)
+                <span class="kw">if not</span> parsed:
+                    <span class="kw">continue</span>
+                key = parsed[<span class="str">"contact"</span>]
+                conversations.setdefault(key, []).append(parsed)
+    <span class="kw">for</span> key <span class="kw">in</span> conversations:
+        conversations[key].sort(key=lambda m: m[<span class="str">"timestamp"</span>])
+    <span class="kw">return</span> conversations</code></pre>
+                <div class="source-foot">v2 · 12bbd9c · sms-viewer/main.py lines 48–62</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="chap-delta"><span>Before</span> an opaque binary. Now: readable Python you can run.</p>
+        </div>
+      </article>
+
+      <article class="chapter" data-v="3">
+        <div class="chapter-inner">
+          <div class="chap-head">
+            <span class="chap-num">03</span>
+            <div class="chap-meta">
+              <span class="chap-tag">v3</span>
+              <span class="chap-ref">branch v3 · <code>9985207</code> · <code>v3.0.1</code> <code>15b2ac7</code></span>
+            </div>
+          </div>
+          <p class="chap-kicker">Group chat</p>
+          <h2>One message, many recipients.</h2>
+          <p class="chap-lede"><code>parse-message.sh</code> takes three Base64 values — sender, recipients, content — and <code>sms-notify.sh</code> logs a <code>Participants:</code> field. The viewer keys 1:1 chats by sender, groups multi-party threads by sorted participants, and labels each speaker. v3.0.1 fixes the 1:1 keying.</p>
+
+          <ul class="features">
+            <li><span class="feat-k">Three args</span><span class="feat-v">Sender, recipients, content → <code>/tmp/parsed-message.txt</code> with <code>SENDER=</code>, <code>RECIPIENTS=</code>, <code>MESSAGE=</code></span></li>
+            <li><span class="feat-k">Log line</span><span class="feat-v"><code>From: sender | Participants: A, B | message</code>, one line per message</span></li>
+            <li><span class="feat-k">Routing</span><span class="feat-v">1:1 keyed by sender; 3+ members keyed by sorted participants (v3.0.1)</span></li>
+            <li><span class="feat-k">Group bubbles</span><span class="feat-v">Sender label per message; header shows <code>Participants: …</code></span></li>
+            <li class="feat-still"><span class="feat-k">Still absent</span><span class="feat-v">No search, contacts manager, avatars, or date separators</span></li>
+          </ul>
+
+          <div class="source" data-tabs>
+            <div class="source-head">
+              <div class="source-tabs" role="tablist" aria-label="Source files">
+                <button type="button" class="source-tab active" role="tab" aria-selected="true" data-tab="s3a">parse-message.sh</button>
+                <button type="button" class="source-tab" role="tab" aria-selected="false" data-tab="s3b">conversation_info()</button>
+              </div>
+              <button type="button" class="copy-btn" data-copy>Copy</button>
+            </div>
+            <div class="source-panes">
+              <div class="source-panel active" data-panel="s3a" role="tabpanel">
+<pre><code><span class="kw">#!/bin/bash</span>
+<span class="com"># Parse incoming base64 sender, recipients, content and write to file</span>
+
+OUT=<span class="str">"${PASSED_FILE:-/tmp/parsed-message.txt}"</span>
+
+SENDER=$(<span class="fn">echo</span> <span class="str">"$1"</span> | <span class="fn">base64</span> -d)
+RECIPIENTS=$(<span class="fn">echo</span> <span class="str">"$2"</span> | <span class="fn">base64</span> -d)
+MESSAGE=$(<span class="fn">echo</span> <span class="str">"$3"</span> | <span class="fn">base64</span> -d)
+
+{
+    <span class="fn">echo</span> <span class="str">"SENDER=$SENDER"</span>
+    <span class="fn">echo</span> <span class="str">"RECIPIENTS=$RECIPIENTS"</span>
+    <span class="fn">echo</span> <span class="str">"MESSAGE=$MESSAGE"</span>
+} &gt; <span class="str">"$OUT"</span>
+
+<span class="fn">echo</span> <span class="str">"Wrote parsed message to $OUT"</span></code></pre>
+                <div class="source-foot">v3 · 9985207 · parse-message.sh lines 1–16</div>
+              </div>
+              <div class="source-panel" data-panel="s3b" role="tabpanel" hidden>
+<pre><code><span class="kw">def</span> <span class="fn">conversation_info</span>(parsed):
+    sender = parsed[<span class="str">"sender"</span>]
+    participant_list = parsed[<span class="str">"participant_list"</span>]
+    members = participant_list <span class="kw">if</span> sender <span class="kw">in</span> participant_list <span class="kw">else</span> participant_list + [sender]
+    <span class="kw">if</span> len(members) &gt; 2:
+        key = <span class="str">", ".join</span>(sorted(members, key=str.lower))
+        <span class="kw">return</span> key, <span class="str">", ".join</span>(members), True
+    <span class="kw">return</span> sender, sender, False</code></pre>
+                <div class="source-foot">v3.0.1 · 15b2ac7 · sms-viewer/main.py lines 64–71</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="chap-delta"><span>Before</span> one sender. Now: a room, correctly keyed.</p>
+        </div>
+      </article>
+
+      <article class="chapter" data-v="4">
+        <div class="chapter-inner">
+          <div class="chap-head">
+            <span class="chap-num">04</span>
+            <div class="chap-meta">
+              <span class="chap-tag">v4</span>
+              <span class="chap-ref">branch v4 · <code>2ecd289</code> · tag <code>v4</code></span>
+            </div>
+          </div>
+          <p class="chap-kicker">The messenger</p>
+          <h2>From a log reader to a messenger.</h2>
+          <p class="chap-lede">The viewer gets the full treatment: deterministic avatars, date separators, grouped bubbles, an empty state, a floating scroll-to-latest button, sidebar search, an in-app contacts manager, a 2-second refresh, animated scrolling, and a rubber-band bounce at the scroll edges.</p>
+
+          <ul class="features">
+            <li><span class="feat-k">Avatar</span><span class="feat-v">Initials + a color hashed from the name, in the sidebar and header</span></li>
+            <li><span class="feat-k">Grouping</span><span class="feat-v">Same sender, same day, ≤5 min → one run; date separators between days</span></li>
+            <li><span class="feat-k">Search</span><span class="feat-v">Sidebar filters by name, number, or any message; <code>Ctrl/Cmd+F</code></span></li>
+            <li><span class="feat-k">Contacts</span><span class="feat-v">Add/edit/delete, name unknown senders, atomic JSON writes</span></li>
+            <li><span class="feat-k">Refresh + scroll</span><span class="feat-v">2s <code>QTimer</code> picks up new lines; animated scroll, floating ↓, rubber-band ±20px</span></li>
+            <li class="feat-still"><span class="feat-k">Still absent</span><span class="feat-v">No settings dialog, in-chat search, message actions, or portability pass</span></li>
+          </ul>
+
+          <div class="source" data-tabs>
+            <div class="source-head">
+              <div class="source-tabs" role="tablist" aria-label="Source files">
+                <button type="button" class="source-tab active" role="tab" aria-selected="true" data-tab="s4a">initials_for() / avatar_color()</button>
+                <button type="button" class="source-tab" role="tab" aria-selected="false" data-tab="s4b">BounceScrollArea.wheelEvent()</button>
+              </div>
+              <button type="button" class="copy-btn" data-copy>Copy</button>
+            </div>
+            <div class="source-panes">
+              <div class="source-panel active" data-panel="s4a" role="tabpanel">
+<pre><code><span class="kw">def</span> <span class="fn">initials_for</span>(name):
+    text = str(name).strip()
+    <span class="kw">if not</span> text:
+        <span class="kw">return</span> <span class="str">"?"</span>
+    <span class="kw">if</span> text.isdigit():
+        <span class="kw">return</span> <span class="str">"#"</span>
+    words = [w <span class="kw">for</span> w <span class="kw">in</span> re.split(r<span class="str">"[\s,]+"</span>, text) <span class="kw">if</span> w]
+    letters = []
+    <span class="kw">for</span> w <span class="kw">in</span> words:
+        ch = w[0].upper()
+        <span class="kw">if</span> ch.isalpha():
+            letters.append(ch)
+        <span class="kw">if len</span>(letters) == 2:
+            <span class="kw">break</span>
+    <span class="kw">if not</span> letters:
+        <span class="kw">return</span> text[0].upper()
+    <span class="kw">return</span> <span class="str">""</span>.join(letters)
+
+
+<span class="kw">def</span> <span class="fn">avatar_color</span>(name):
+    total = sum((i + 1) * ord(ch) <span class="kw">for</span> i, ch <span class="kw">in</span> enumerate(str(name).lower()))
+    <span class="kw">return</span> AVATAR_PALETTE[total % len(AVATAR_PALETTE)]</code></pre>
+                <div class="source-foot">v4 · 2ecd289 · sms-viewer/main.py lines 304–325</div>
+              </div>
+              <div class="source-panel" data-panel="s4b" role="tabpanel" hidden>
+<pre><code><span class="kw">def</span> <span class="fn">wheelEvent</span>(self, event):
+    bar = self.verticalScrollBar()
+    delta = event.angleDelta().y()
+    <span class="kw">if not</span> self._bouncing <span class="kw">and</span> bar.maximum() &gt; 0:
+        at_top = bar.value() &lt;= 0
+        at_bottom = bar.value() &gt;= bar.maximum()
+        <span class="kw">if</span> (at_top <span class="kw">and</span> delta &lt; 0) <span class="kw">or</span> (at_bottom <span class="kw">and</span> delta &gt; 0):
+            self._start_bounce(at_top)
+            event.accept()
+            <span class="kw">return</span>
+    super().wheelEvent(event)</code></pre>
+                <div class="source-foot">v4 · 2ecd289 · sms-viewer/main.py lines 512–522</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="chap-delta"><span>Before</span> a list of messages. Now: a polished desktop app.</p>
+        </div>
+      </article>
+
+      <article class="chapter" data-v="5">
+        <div class="chapter-inner">
+          <div class="chap-head">
+            <span class="chap-num">05</span>
+            <div class="chap-meta">
+              <span class="chap-tag">v5</span>
+              <span class="chap-ref">branch v5 · <code>d49c69c</code> · tag <code>v5</code> <code>9c53f20</code></span>
+            </div>
+          </div>
+          <p class="chap-kicker">Settings &amp; polish</p>
+          <h2>The app behaves like an app.</h2>
+          <p class="chap-lede">The final build adds a real settings dialog (General/Theme/About, persisted with <code>QSettings</code>), in-chat search with match counts, message actions via right-click, multi-line messages, scroll-position preservation, <code>$HOME</code> portability, MIT licensing, and reproducible PyInstaller packaging. The sidebar is newest-first; the header has <code>+</code>, gear, and search.</p>
+
+          <ul class="features">
+            <li><span class="feat-k">Settings</span><span class="feat-v">QTabWidget General/Theme/About; refresh interval, auto-open, show unknown, theme, version/license/repo</span></li>
+            <li><span class="feat-k">In-chat search</span><span class="feat-v">⌕/<code>Ctrl+F</code> filters bubbles, highlights matches, shows <code>N matches</code>, jumps to the first, Esc clears</span></li>
+            <li><span class="feat-k">Message actions</span><span class="feat-v">Right-click: copy text, copy all messages in conversation, copy sender</span></li>
+            <li><span class="feat-k">Robustness</span><span class="feat-v">Multi-line messages kept; scroll position preserved on refresh; <code>set -euo pipefail</code>, <code>$HOME</code>, 12-month/10 MiB log retention</span></li>
+            <li><span class="feat-k">Packaging</span><span class="feat-v"><code>requirements.txt</code> (PySide6≥6.5), MIT LICENSE, GUI-mode PyInstaller spec, installer</span></li>
+            <li class="feat-still"><span class="feat-k">Notes</span><span class="feat-v">Tag <code>v5</code> <code>9c53f20</code> is the complete build; branch v5 <code>d49c69c</code> adds a README commit</span></li>
+          </ul>
+
+          <div class="source" data-tabs>
+            <div class="source-head">
+              <div class="source-tabs" role="tablist" aria-label="Source files">
+                <button type="button" class="source-tab active" role="tab" aria-selected="true" data-tab="s5a">open_settings()</button>
+                <button type="button" class="source-tab" role="tab" aria-selected="false" data-tab="s5b">_on_chat_search_changed()</button>
+                <button type="button" class="source-tab" role="tab" aria-selected="false" data-tab="s5c">contextMenuEvent()</button>
+              </div>
+              <button type="button" class="copy-btn" data-copy>Copy</button>
+            </div>
+            <div class="source-panes">
+              <div class="source-panel active" data-panel="s5a" role="tabpanel">
+<pre><code><span class="kw">def</span> <span class="fn">open_settings</span>(self):
+    dialog = QDialog(self)
+    dialog.setWindowTitle(<span class="str">"Settings"</span>)
+    dialog.resize(520, 400)
+    settings = QSettings(<span class="str">"sms-viewer"</span>, <span class="str">"sms-viewer"</span>)
+    outer = QVBoxLayout(dialog)
+    tabs = QTabWidget()
+    outer.addWidget(tabs, 1)
+
+    general = QWidget()
+    gl = QVBoxLayout(general)
+    gl.addWidget(QLabel(<span class="str">"Auto-refresh interval:"</span>))
+    spin = QSpinBox()
+    spin.setRange(1, 300)
+    spin.setSuffix(<span class="str">" s"</span>)
+    spin.setValue(settings.value(<span class="str">"refresh_interval"</span>, 2, type=int))
+    gl.addWidget(spin)
+    cb_auto = QCheckBox(<span class="str">"Open conversation from desktop notification click"</span>)
+    cb_auto.setChecked(settings.value(<span class="str">"auto_open"</span>, True, type=bool))
+    gl.addWidget(cb_auto)
+    cb_show = QCheckBox(<span class="str">"Show unknown sender names as clickable in header"</span>)
+    cb_show.setChecked(settings.value(<span class="str">"show_unknown"</span>, True, type=bool))
+    gl.addWidget(cb_show)
+    gl.addWidget(QLabel(f<span class="str">"Log directory: {LOG_DIR}"</span>))
+    tabs.addTab(general, <span class="str">"General"</span>)
+
+    theme = QWidget()
+    tl = QVBoxLayout(theme)
+    tl.addWidget(QLabel(<span class="str">"Application theme:"</span>))
+    theme_combo = QComboBox()
+    theme_combo.addItems([<span class="str">"Dark"</span>, <span class="str">"Light"</span>, <span class="str">"System"</span>])
+    theme_combo.setCurrentText(settings.value(<span class="str">"theme"</span>, <span class="str">"Dark"</span>))
+    tl.addWidget(theme_combo)
+    <span class="kw">def</span> <span class="fn">apply_theme</span>(t):
+        app = QApplication.instance()
+        <span class="kw">if</span> t == <span class="str">"Light"</span>:
+            app.setStyleSheet(LIGHT_STYLESHEET)
+        <span class="kw">elif</span> t == <span class="str">"Dark"</span>:
+            app.setStyleSheet(APP_STYLESHEET)
+        <span class="kw">else</span>:
+            scheme = QGuiApplication.styleHints().colorScheme()
+            app.setStyleSheet(APP_STYLESHEET <span class="kw">if</span> scheme == Qt.ColorScheme.Dark <span class="kw">else</span> LIGHT_STYLESHEET)
+    apply_theme(theme_combo.currentText())
+    theme_combo.currentTextChanged.connect(apply_theme)
+    tabs.addTab(theme, <span class="str">"Theme"</span>)
+
+    about = QWidget()
+    al = QVBoxLayout(about)
+    bold = QLabel(<span class="str">"SMS Viewer"</span>)
+    f = bold.font(); f.setBold(True); f.setPointSize(17); bold.setFont(f)
+    al.addWidget(bold)
+    al.addWidget(QLabel(f<span class="str">"Version: {VERSION}"</span>))
+    al.addWidget(QLabel(<span class="str">"SMS app that receives messages over SSH, posts them to a dated log file, and displays them in a desktop viewer."</span>))
+    repo = QLabel(<span class="str">'<a href="https://github.com/brgjr10/ssh-message-sync">github.com/brgjr10/ssh-message-sync</a>'</span>)
+    repo.setOpenExternalLinks(True)
+    al.addWidget(repo)
+    al.addWidget(QLabel(<span class="str">"Receive-only · No cloud · Plaintext logs · MIT License"</span>))
+    tabs.addTab(about, <span class="str">"About"</span>)</code></pre>
+                <div class="source-foot">v5 · 9c53f20 · sms-viewer/main.py lines 1731–1806</div>
+              </div>
+              <div class="source-panel" data-panel="s5b" role="tabpanel" hidden>
+<pre><code><span class="kw">def</span> <span class="fn">_on_chat_search_changed</span>(self, text):
+    query = text.strip().lower()
+    self.chat_count.setText(<span class="str">""</span>)
+    <span class="kw">if not</span> query:
+        self._restore_all_bubbles()
+        <span class="kw">return</span>
+    matches = 0
+    first_match = None
+    <span class="kw">for</span> bubble <span class="kw">in</span> self._bubbles:
+        txt = getattr(bubble, <span class="str">"_text"</span>, <span class="str">""</span>)
+        <span class="kw">if</span> query <span class="kw">in</span> txt.lower():
+            bubble.setVisible(True)
+            bubble.setStyleSheet(<span class="str">"QFrame { background-color: rgba(10, 132, 255, 0.18); border-radius: 10px; }"</span>)
+            matches += 1
+            <span class="kw">if</span> first_match <span class="kw">is None</span>:
+                first_match = bubble
+        <span class="kw">else</span>:
+            bubble.setVisible(False)
+            bubble.setStyleSheet(<span class="str">""</span>)
+    self.chat_count.setText(f<span class="str">"{matches} match{'es' if matches != 1 else ''}"</span>)
+    <span class="kw">if</span> first_match <span class="kw">is not None</span>:
+        QTimer.singleShot(50, lambda: self.scroll_bubble_into_view(first_match, 150))</code></pre>
+                <div class="source-foot">v5 · 9c53f20 · sms-viewer/main.py lines 1313–1334</div>
+              </div>
+              <div class="source-panel" data-panel="s5c" role="tabpanel" hidden>
+<pre><code><span class="kw">def</span> <span class="fn">contextMenuEvent</span>(self, event):
+    menu = QMenu(self)
+    act_copy = menu.addAction(<span class="str">"Copy message text"</span>)
+    act_all = menu.addAction(<span class="str">"Copy all messages in conversation"</span>)
+    act_sender = menu.addAction(<span class="str">"Copy sender"</span>)
+    chosen = menu.exec(event.globalPos())
+    <span class="kw">if</span> chosen == act_copy:
+        QApplication.clipboard().setText(self._text)
+    <span class="kw">elif</span> chosen == act_all:
+        <span class="kw">if</span> callable(self.copy_all_callback):
+            self.copy_all_callback()
+    <span class="kw">elif</span> chosen == act_sender:
+        QApplication.clipboard().setText(str(self._sender) <span class="kw">if</span> self._sender <span class="kw">is not None</span> <span class="kw">else</span> <span class="str">""</span>)</code></pre>
+                <div class="source-foot">v5 · 9c53f20 · sms-viewer/main.py lines 649–662</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="chap-delta"><span>Before</span> viewer. Now: a maintained app with settings, actions, and packaging.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="hint" id="hint">
+      <span>scroll to upgrade</span>
+      <span class="hint-line" aria-hidden="true"><i></i></span>
+    </div>
+  </div>
+</main>
+
+<footer><div class="w">ssh-message-sync is an independent project and is not affiliated with or endorsed by Apple. iPhone and iCloud are trademarks of Apple Inc.</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const samples=['Running 10 minutes late','Can you grab coffee on the way?','Made it home safe'];let n=0;
+function bubble(box,text){const d=document.createElement('div');d.className='b';d.textContent=text;box.append(d);while(box.children.length>5)box.firstChild.remove();box.scrollTop=box.scrollHeight}
+let timers=[];
+$('f').onsubmit=e=>{e.preventDefault();const text=$('t').value.trim()||samples[n++%samples.length];$('t').value='';
+ bubble($('pm'),text);$('st').textContent='Sending over SSH…';
+ timers.push(setTimeout(()=>{$('nt').textContent=text;$('note').hidden=false;bubble($('dm'),text);$('pv').textContent=text;$('st').textContent='Delivered to the desktop. Simulated, and the real viewer needs reopening to show it.'},700));
+ clearTimeout(timers.hide);timers.hide=setTimeout(()=>$('note').hidden=true,4000)};
+const tabs=[...$('seg').children],panels=[...document.querySelectorAll('[role=tabpanel]')];
+const pick=i=>tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i==j);panels[j].hidden=i!=j});
+tabs.forEach((t,i)=>t.onclick=()=>pick(i));pick(0);
+ document.querySelectorAll('pre:not(.source pre):not(.terminal-mini pre)').forEach(p=>{const b=document.createElement('button');b.className='copy';b.textContent='Copy';
+  b.onclick=()=>{const sel=()=>{getSelection().selectAllChildren(p);b.textContent='Selected'};try{navigator.clipboard.writeText(p.textContent).then(()=>b.textContent='Copied',sel)}catch(e){sel()}};p.after(b)});
+const THEME_KEY='sms-theme';const html=document.documentElement;let theme=localStorage.getItem(THEME_KEY)||'system';
+function applyTheme(t){theme=t;if(t==='light')html.setAttribute('data-theme','light');else if(t==='dark')html.setAttribute('data-theme','dark');else html.removeAttribute('data-theme');localStorage.setItem(THEME_KEY,t);const bt=document.querySelector('.theme-toggle');if(bt)bt.title='Theme: '+(t==='system'?'system':t);}
+applyTheme(theme);
+const tbt=document.querySelector('.theme-toggle');if(tbt)tbt.onclick=()=>applyTheme(theme==='light'?'dark':theme==='dark'?'system':'light');
+const nt=document.querySelector('.nav-toggle');if(nt){nt.onclick=()=>{const w=nt.closest('.w');const open=w.classList.toggle('nav-open');nt.setAttribute('aria-expanded',open);};}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{const w=document.querySelector('.nav-toggle')?.closest('.w');if(w)w.classList.remove('nav-open');});
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const pad2 = (value) => String(value).padStart(2, '0');
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[char]));
+
+  const DATE_LABELS = {
+    '2026-12-24': 'Thursday, December 24',
+    '2026-12-23': 'Wednesday, December 23'
+  };
+
+  const formatDate = (iso) => DATE_LABELS[iso] || iso;
+
+  const PALETTE = ['#0a84ff', '#bf5af2', '#30d158', '#ff9f0a', '#64d2ff', '#ff375f'];
+
+  const avatarColorFor = (name) => {
+    let hash = 0;
+    for (let i = 0; i < name.length; i += 1) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+    return PALETTE[hash % PALETTE.length];
+  };
+
+  const initialsFor = (name) => {
+    const text = String(name).trim();
+    if (!text) return '?';
+    if (/^\d+$/.test(text)) return '#';
+    const words = text.split(/[\s,]+/).filter(Boolean).slice(0, 2);
+    if (!words.length) return text.slice(0, 1).toUpperCase();
+    return words.map((word) => word[0].toUpperCase()).join('').slice(0, 2) || text.slice(0, 1).toUpperCase();
+  };
+
+  const CONTACTS = {
+    mom: { id: 'mom', name: 'Mom', phone: '5551234567', initials: 'M', color: '#0a84ff' },
+    sam: { id: 'sam', name: 'Sam', phone: '5550142030', initials: 'S', color: '#bf5af2' },
+    dad: { id: 'dad', name: 'Dad', phone: '5550100000', initials: 'D', color: '#30d158' },
+    family: {
+      id: 'family',
+      name: 'Family',
+      participants: ['Mom', 'Sam', 'Dad'],
+      initials: 'F',
+      color: '#ff9f0a',
+      group: true
+    }
+  };
+
+  const conversations = {
+    mom: [
+      { sender: 'Mom', text: 'Hey, are you getting my texts?', time: '09:12', date: '2026-12-24' },
+      { sender: 'Mom', text: 'The wifi dropped again', time: '09:13', date: '2026-12-24' },
+      { sender: 'Mom', text: 'Try restarting the router', time: '09:14', date: '2026-12-24' },
+      { sender: 'Mom', text: 'Perfect — see you at 7', time: '09:15', date: '2026-12-24' }
+    ],
+    sam: [
+      { sender: 'Sam', text: 'is the 404 on the API still there?', time: '14:02', date: '2026-12-24' },
+      { sender: 'Sam', text: 'yeah, weird — same request works on staging\nbut the build is still red', time: '14:03', date: '2026-12-24' }
+    ],
+    family: [
+      { sender: 'Mom', text: 'On my way with snacks', time: '19:10', date: '2026-12-24' },
+      { sender: 'Sam', text: 'Still down here. Bring the ethernet cable?', time: '19:11', date: '2026-12-24' },
+      { sender: 'Dad', text: 'Dad, can you check the cable?', time: '19:12', date: '2026-12-24' },
+      { sender: 'Dad', text: "I'm on it — 20 minutes", time: '19:13', date: '2026-12-24' }
+    ]
+  };
+
+  const VERSIONS = {
+    1: {
+      label: 'v1 · the pipe',
+      cmd: 'git switch v1',
+      hash: 'b5aa55f',
+      desc: 'sms-notify.sh + prebuilt viewer binary',
+      appName: 'sms-notify',
+      appVer: 'v1',
+      appMeta: 'bash · 1 file + binary',
+      status: 'notify-send · logs/2026-12.log',
+      right: '1 log file',
+      contacts: [],
+      active: null
+    },
+    2: {
+      label: 'v2 · the first window',
+      cmd: 'git switch v2',
+      hash: '12bbd9c',
+      desc: 'PySide6 viewer source',
+      appName: 'SMS Viewer',
+      appVer: 'v2',
+      appMeta: 'PySide6 · 349 lines',
+      status: 'reading logs · 2026-12.log',
+      right: '2 conversations',
+      contacts: ['mom', 'sam'],
+      active: 'mom'
+    },
+    3: {
+      label: 'v3 · group chat',
+      cmd: 'git switch v3',
+      hash: '9985207',
+      desc: 'group chat + participants',
+      appName: 'SMS Viewer',
+      appVer: 'v3',
+      appMeta: 'PySide6 · group chat',
+      status: 'group threads · Participants:',
+      right: '1 group',
+      contacts: ['mom', 'sam', 'family'],
+      active: 'family'
+    },
+    4: {
+      label: 'v4 · the messenger',
+      cmd: 'git switch v4',
+      hash: '2ecd289',
+      desc: 'avatars · search · contacts · refresh',
+      appName: 'SMS Viewer',
+      appVer: 'v4',
+      appMeta: 'PySide6 · 1470 lines',
+      status: 'live · 2s refresh',
+      right: '3 conversations',
+      contacts: ['mom', 'sam', 'family'],
+      active: 'mom'
+    },
+    5: {
+      label: 'v5 · settings & polish',
+      cmd: 'git switch v5',
+      hash: '9c53f20',
+      desc: 'settings · in-chat search · actions',
+      appName: 'SMS Viewer',
+      appVer: 'v5',
+      appMeta: 'PySide6 · 1856 lines',
+      status: 'live · settings · search',
+      right: 'v5',
+      contacts: ['mom', 'sam', 'family'],
+      active: 'mom'
+    }
+  };
+
+  const state = {
+    version: 1,
+    activeContact: 'mom',
+    sideQuery: '',
+    theme: 'dark',
+    simulatedSam: false,
+    ctxTarget: null
+  };
+
+  const customContacts = new Set();
+
+  const app = $('#app');
+  const contactList = $('#contactList');
+  const messages = $('#messages');
+  const emptyState = $('#emptyState');
+  const chatSearchBar = $('#chatSearchBar');
+  const chatSearch = $('#chatSearch');
+  const chatCount = $('#chatCount');
+  const ctxMenu = $('#ctxMenu');
+  const settingsModal = $('#settingsModal');
+  const contactsModal = $('#contactsModal');
+  const settingsBackdrop = $('#settingsBackdrop');
+  const contactsBackdrop = $('#contactsBackdrop');
+  const scrollLatest = $('#scrollLatest');
+  const buildLog = $('#buildLog');
+  const evolution = $('#evolution');
+  const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+  let lastFocused = null;
+  let toastTimer = 0;
+  let scrollTicking = false;
+
+  const contactIdsFor = (version) => {
+    const ids = VERSIONS[version].contacts.slice();
+    Object.keys(CONTACTS).forEach((id) => {
+      if (id === 'family') return;
+      if (!ids.includes(id) && customContacts.has(id) && Array.isArray(conversations[id])) ids.push(id);
+    });
+    return ids;
+  };
+
+  const toMinutes = (time) => {
+    const [hours, minutes] = String(time).split(':').map(Number);
+    return (hours || 0) * 60 + (minutes || 0);
+  };
+
+  const toast = (message) => {
+    const el = $('#toast');
+    el.textContent = message;
+    el.classList.add('is-visible');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => el.classList.remove('is-visible'), 2200);
+  };
+
+  const fallbackCopy = (text) => {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (error) {
+      ok = false;
+    }
+    document.body.removeChild(area);
+    return ok;
+  };
+
+  const copyText = (text) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+    }
+    return Promise.resolve(fallbackCopy(text));
+  };
+
+  const hideContext = () => {
+    state.ctxTarget = null;
+    ctxMenu.hidden = true;
+  };
+
+  const showContext = (x, y) => {
+    ctxMenu.hidden = false;
+    const rect = ctxMenu.getBoundingClientRect();
+    const left = clamp(x, 8, window.innerWidth - rect.width - 8);
+    const top = clamp(y, 8, window.innerHeight - rect.height - 8);
+    ctxMenu.style.left = `${left}px`;
+    ctxMenu.style.top = `${top}px`;
+  };
+
+  const renderSidebar = (query) => {
+    const search = String(query || '').trim().toLowerCase();
+    const ids = contactIdsFor(state.version).filter((id) => {
+      if (!search) return true;
+      const contact = CONTACTS[id];
+      const items = conversations[id] || [];
+      return contact.name.toLowerCase().includes(search)
+        || contact.phone.replace(/\D/g, '').includes(search)
+        || items.some((item) => item.text.toLowerCase().includes(search));
+    });
+
+    if (!ids.length) {
+      contactList.innerHTML = '<div class="contact-hint">No conversations match</div>';
+      return;
+    }
+
+    contactList.innerHTML = ids.map((id) => {
+      const contact = CONTACTS[id];
+      const items = conversations[id] || [];
+      const last = items[items.length - 1];
+      const active = id === state.activeContact;
+      const avatar = state.version >= 4
+        ? `<span class="contact-avatar" style="background:${contact.color}">${escapeHtml(contact.initials)}</span>`
+        : '';
+      return `<button type="button" class="contact${active ? ' active' : ''}" role="option" aria-selected="${active}" data-contact="${id}">
+        ${avatar}
+        <span class="contact-main">
+          <span class="contact-top">
+            <span class="contact-name">${escapeHtml(contact.name)}</span>
+            <span class="contact-time">${last ? escapeHtml(last.time) : '—'}</span>
+          </span>
+          <span class="contact-preview">${last ? escapeHtml(last.text) : 'No messages yet'}</span>
+        </span>
+      </button>`;
+    }).join('');
+  };
+
+  const updateHeader = () => {
+    const contact = CONTACTS[state.activeContact] || CONTACTS.mom;
+    const items = conversations[state.activeContact] || [];
+    $('#headerTitle').textContent = contact.name;
+    $('#headerAvatar').textContent = contact.initials;
+    $('#headerAvatar').style.background = contact.color;
+    if (contact.group) {
+      $('#headerSub').textContent = `${contact.participants.length} participants · ${contact.participants.join(', ')}`;
+    } else {
+      const last = items[items.length - 1];
+      $('#headerSub').textContent = `${items.length} message${items.length === 1 ? '' : 's'} · ${last ? last.time : '—'}`;
+    }
+  };
+
+  const renderChat = (id, options = {}) => {
+    hideContext();
+    const contact = CONTACTS[id];
+    if (!contact) return;
+    const items = conversations[id] || [];
+    const showDate = state.version >= 4;
+    const showSender = state.version >= 3 && (contact.group || state.version >= 4);
+    emptyState.hidden = items.length > 0;
+
+    if (!items.length) {
+      messages.innerHTML = '';
+      return;
+    }
+
+    const parts = [];
+    let last = null;
+
+    items.forEach((item, index) => {
+      const continued = Boolean(last)
+        && last.sender === item.sender
+        && last.date === item.date
+        && toMinutes(item.time) - toMinutes(last.time) >= 0
+        && toMinutes(item.time) - toMinutes(last.time) <= 5;
+      const needsDate = showDateFlag(last, item) && state.version >= 4;
+      const dateMarkup = needsDate ? `<div class="date-sep"><span>${escapeHtml(formatDate(item.date))}</span></div>` : '';
+      const rowClass = 'bubble-row'
+        + (continued ? ' continued' : '')
+        + (options.new && index === items.length - 1 ? ' is-new' : '');
+      const senderMarkup = showSender && !continued ? `<span class="sender">${escapeHtml(item.sender)}</span>` : '';
+      parts.push(dateMarkup);
+      parts.push(`<div class="${rowClass}" data-index="${index}" data-sender="${escapeHtml(item.sender)}" data-text="${escapeHtml(item.text)}">
+        <div class="bubble${continued ? ' continued' : ''}">
+          ${senderMarkup}
+          <span class="msg-text">${escapeHtml(item.text)}</span>
+          <span class="time">${escapeHtml(item.time)}</span>
+        </div>
+      </div>`);
+      last = item;
+    });
+
+    messages.innerHTML = parts.join('');
+
+    if (options.preserve) {
+      const scrollTop = messages.scrollTop;
+      window.requestAnimationFrame(() => {
+        messages.scrollTop = scrollTop;
+      });
+    } else {
+      messages.scrollTop = messages.scrollHeight;
+    }
+  };
+
+  const showDateFlag = (last, item) => !last || last.date !== item.date;
+
+  const updateHeaderForVersion = () => {
+    const version = VERSIONS[state.version];
+    $('#tbBuild').textContent = version.label;
+    $('#blCmd').textContent = version.cmd;
+    $('#blHash').textContent = version.hash;
+    $('#blDesc').textContent = version.desc;
+    $('#appName').textContent = version.appName;
+    $('#appVer').textContent = version.appVer;
+    $('#appMeta').textContent = version.appMeta;
+    $('#statusText').textContent = version.status;
+    $('#statusRight').textContent = version.right;
+    $('#progressLabel').textContent = `${pad2(state.version)} / 05`;
+  };
+
+  const simulateNewMessage = () => {
+    if (state.simulatedSam) return;
+    state.simulatedSam = true;
+    conversations.sam.push({
+      sender: 'Sam',
+      text: 'I pushed a fix — the 404 is gone.',
+      time: '14:06',
+      date: '2026-12-24'
+    });
+    if (state.activeContact === 'sam') {
+      renderChat('sam', { scroll: 'bottom', new: true });
+    }
+    renderSidebar(state.sideQuery);
+    updateHeader();
+  };
+
+  const applyVersion = (next, options = {}) => {
+    if (state.version === next && !options.force) return;
+    state.version = next;
+    const version = VERSIONS[next];
+    const isMobile = window.matchMedia('(max-width: 980px)').matches;
+
+    [2, 3, 4, 5].forEach((mark) => app.classList.toggle(`has-v${mark}`, next >= mark));
+    $$('.chapter').forEach((chapter) => {
+      chapter.classList.toggle('is-active', Number(chapter.dataset.v) === next);
+    });
+
+    updateHeaderForVersion();
+
+    if (version.active && (next < 5 || options.force)) {
+      state.activeContact = version.active;
+    }
+    if (!CONTACTS[state.activeContact]) state.activeContact = 'mom';
+
+    renderSidebar(state.sideQuery);
+    if (next >= 2) {
+      renderChat(state.activeContact, { scroll: options.preserve ? 'preserve' : 'bottom' });
+      updateHeader();
+    }
+
+    if (next >= 4) simulateNewMessage();
+
+    if (options.animate) {
+      buildLog.classList.remove('is-changing');
+      void buildLog.offsetWidth;
+      buildLog.classList.add('is-changing');
+    }
+
+    if (!isMobile && next >= 2) {
+      window.requestAnimationFrame(() => {
+        messages.scrollTop = messages.scrollHeight;
+      });
+    }
+  };
+
+  const versionForProgress = (progress) => {
+    if (progress < 0.18) return 1;
+    if (progress < 0.36) return 2;
+    if (progress < 0.54) return 3;
+    if (progress < 0.72) return 4;
+    return 5;
+  };
+
+  const jumpTo = (next) => {
+    const rect = evolution.getBoundingClientRect();
+    const total = Math.max(1, evolution.offsetHeight - window.innerHeight);
+    const target = next === 1 ? 0 : [0.18, 0.36, 0.54, 0.78][next - 2];
+    const top = window.scrollY + rect.top + target * total;
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    window.scrollTo({ top, behavior });
+  };
+
+  const onScroll = () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(() => {
+      scrollTicking = false;
+      const rect = evolution.getBoundingClientRect();
+      const total = Math.max(1, evolution.offsetHeight - window.innerHeight);
+      const progress = clamp(-rect.top / total, 0, 1);
+      $('#progressBar').style.transform = `scaleX(${progress})`;
+      if (window.innerWidth > 980) {
+        const next = versionForProgress(progress);
+        if (next !== state.version) applyVersion(next);
+      }
+    });
+  };
+
+  const openSettings = () => {
+    if (state.version < 5) return;
+    lastFocused = document.activeElement;
+    contactsModal.classList.remove('open');
+    contactsModal.hidden = true;
+    contactsBackdrop.hidden = true;
+    settingsModal.hidden = false;
+    settingsBackdrop.hidden = false;
+    window.requestAnimationFrame(() => {
+      settingsModal.classList.add('open');
+      $('.modal-close', settingsModal).focus();
+    });
+  };
+
+  const closeSettings = () => {
+    settingsModal.classList.remove('open');
+    settingsModal.hidden = true;
+    settingsBackdrop.hidden = true;
+    if (lastFocused && document.contains(lastFocused)) lastFocused.focus();
+  };
+
+  const renderContacts = () => {
+    const ids = ['mom', 'sam', 'dad', ...Array.from(customContacts).filter((id) => CONTACTS[id] && id !== 'dad')];
+    contactsList.innerHTML = ids.map((id) => {
+      const contact = CONTACTS[id];
+      const active = id === state.selectedContactId ? ' active' : '';
+      return `<button type="button" class="contact-row${active}" data-contact-row="${id}">
+        <span class="contact-avatar" style="background:${contact.color}">${escapeHtml(contact.initials)}</span>
+        <span class="contact-main">
+          <span class="contact-top">
+            <span class="contact-name">${escapeHtml(contact.name)}</span>
+            <span class="contact-time">${escapeHtml(contact.phone)}</span>
+          </span>
+        </span>
+      </button>`;
+    }).join('');
+  };
+
+  const openContacts = () => {
+    if (state.version < 4) return;
+    lastFocused = document.activeElement;
+    settingsModal.classList.remove('open');
+    settingsModal.hidden = true;
+    settingsBackdrop.hidden = true;
+    contactsModal.hidden = false;
+    contactsBackdrop.hidden = false;
+    renderContacts();
+    window.requestAnimationFrame(() => {
+      contactsModal.classList.add('open');
+      $('.modal-close', contactsModal).focus();
+    });
+  };
+
+  const closeContacts = () => {
+    contactsModal.classList.remove('open');
+    contactsModal.hidden = true;
+    contactsBackdrop.hidden = true;
+    if (lastFocused && document.contains(lastFocused)) lastFocused.focus();
+  };
+
+  const clearChatSearch = () => {
+    $$('.bubble-row', messages).forEach((row) => { row.hidden = false; });
+    $$('.bubble.is-match', messages).forEach((bubble) => bubble.classList.remove('is-match'));
+    chatCount.textContent = '';
+  };
+
+  const openChatSearch = () => {
+    if (state.version < 5) return;
+    chatSearchBar.classList.add('open');
+    chatSearch.value = '';
+    chatCount.textContent = '';
+    chatSearch.focus();
+  };
+
+  const closeChatSearch = () => {
+    chatSearchBar.classList.remove('open');
+    chatSearch.value = '';
+    clearChatSearch();
+  };
+
+  const applyTheme = (mode) => {
+    state.theme = mode;
+    const light = mode === 'light' || (mode === 'system' && !themeMedia.matches);
+    app.classList.toggle('light', light);
+    $$('[data-theme-option]').forEach((button) => {
+      button.classList.toggle('active', button.dataset.themeOption === mode);
+    });
+    try {
+      window.localStorage.setItem('sms-viewer-theme', mode);
+    } catch (error) {
+      void error;
+    }
+  };
+
+  const trapFocus = (event) => {
+    if (event.key !== 'Tab') return;
+    const modal = $('#settingsModal:not([hidden])') || $('#contactsModal:not([hidden])');
+    if (!modal) return;
+    const focusables = $$('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', modal)
+      .filter((element) => element.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  const init = () => {
+    let savedTheme = 'dark';
+    try {
+      savedTheme = window.localStorage.getItem('sms-viewer-theme') || 'dark';
+    } catch (error) {
+      savedTheme = 'dark';
+    }
+    applyTheme(savedTheme);
+
+    applyVersion(1, { force: true, animate: false });
+    renderSidebar('');
+    renderChat('mom', { scroll: 'bottom' });
+    updateHeader();
+    $('#progressBar').style.transform = 'scaleX(0)';
+
+    contactList.addEventListener('click', (event) => {
+      const button = event.target.closest('.contact');
+      if (!button) return;
+      state.activeContact = button.dataset.contact;
+      renderSidebar(state.sideQuery);
+      renderChat(state.activeContact, { scroll: 'bottom' });
+      updateHeader();
+    });
+
+    $('#sideSearch').addEventListener('input', (event) => {
+      state.sideQuery = event.target.value;
+      renderSidebar(state.sideQuery);
+    });
+
+    chatSearch.addEventListener('input', () => {
+      const query = chatSearch.value.trim().toLowerCase();
+      const matches = [];
+      $$('.bubble-row', messages).forEach((row) => {
+        const bubble = $('.bubble', row);
+        const hit = query !== '' && (row.dataset.text || '').toLowerCase().includes(query);
+        if (bubble) bubble.classList.toggle('is-match', hit);
+        row.hidden = query !== '' && !hit;
+        if (hit) matches.push(bubble);
+      });
+      chatCount.textContent = query ? `${matches.length} match${matches.length === 1 ? '' : 'es'}` : '';
+      if (matches[0]) {
+        const top = matches[0].getBoundingClientRect().top
+          - messages.getBoundingClientRect().top
+          + messages.scrollTop
+          - messages.clientHeight / 2;
+        messages.scrollTop = Math.max(0, top);
+      }
+    });
+
+    $('#chatSearchBtn').addEventListener('click', () => {
+      if (chatSearchBar.classList.contains('open')) closeChatSearch();
+      else openChatSearch();
+    });
+    $('#chatSearchClose').addEventListener('click', closeChatSearch);
+
+    $('#scrollLatest').addEventListener('click', () => {
+      messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
+    });
+
+    messages.addEventListener('scroll', () => {
+      if (state.version < 4) return;
+      const atBottom = messages.scrollTop + messages.clientHeight >= messages.scrollHeight - 40;
+      scrollLatest.classList.toggle('is-visible', !atBottom);
+    }, { passive: true });
+
+    messages.addEventListener('contextmenu', (event) => {
+      const row = event.target.closest('.bubble-row');
+      if (!row || state.version < 5) return;
+      event.preventDefault();
+      state.ctxTarget = row;
+      showContext(event.clientX, event.clientY);
+    });
+
+    ctxMenu.addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-ctx]');
+      if (!button || !state.ctxTarget) return;
+      const row = state.ctxTarget;
+      const action = button.dataset.ctx;
+      let message = 'Copy failed';
+      if (action === 'copy') {
+        message = await copyText(row.dataset.text || '') ? 'Message copied' : 'Copy failed';
+      } else if (action === 'copyAll') {
+        const items = conversations[state.activeContact] || [];
+        message = await copyText(items.map((item) => `${item.sender}: ${item.text}`).join('\n\n'))
+          ? `Copied ${items.length} messages`
+          : 'Copy failed';
+      } else if (action === 'copySender') {
+        message = await copyText(row.dataset.sender || '') ? 'Sender copied' : 'Copy failed';
+      }
+      hideContext();
+      toast(message);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!ctxMenu.hidden && !ctxMenu.contains(event.target)) hideContext();
+    });
+
+    window.addEventListener('scroll', hideContext, { passive: true });
+    window.addEventListener('resize', hideContext);
+
+    $('#gearBtn').addEventListener('click', openSettings);
+    $('#contactsHeaderBtn').addEventListener('click', openContacts);
+    $('#personBtn').addEventListener('click', openContacts);
+    $('#addBtn').addEventListener('click', () => {
+      openContacts();
+      window.setTimeout(() => {
+        $('#contactName').focus();
+        $('#contactName').select();
+      }, 80);
+    });
+
+    settingsModal.addEventListener('click', (event) => {
+      if (event.target === settingsModal) closeSettings();
+    });
+    contactsModal.addEventListener('click', (event) => {
+      if (event.target === contactsModal) closeContacts();
+    });
+    settingsBackdrop.addEventListener('click', closeSettings);
+    contactsBackdrop.addEventListener('click', closeContacts);
+
+    $$('[data-close-settings]').forEach((button) => button.addEventListener('click', closeSettings));
+    $$('[data-close-contacts]').forEach((button) => button.addEventListener('click', closeContacts));
+
+    $$('[data-settings-tab]').forEach((button) => {
+      button.addEventListener('click', () => {
+        $$('[data-settings-tab]').forEach((item) => {
+          const active = item === button;
+          item.classList.toggle('active', active);
+          item.setAttribute('aria-selected', String(active));
+        });
+        $$('[data-settings-page]').forEach((page) => {
+          const active = page.dataset.settingsPage === button.dataset.settingsTab;
+          page.hidden = !active;
+          page.classList.toggle('active', active);
+        });
+      });
+    });
+
+    $$('[data-theme-option]').forEach((button) => {
+      button.addEventListener('click', () => applyTheme(button.dataset.themeOption));
+    });
+
+    const refresh = $('#settingRefresh');
+    const refreshOut = $('#settingRefreshOut');
+    const savedRefresh = (() => {
+      try {
+        return window.localStorage.getItem('sms-viewer-refresh');
+      } catch (error) {
+        return null;
+      }
+    })();
+    if (savedRefresh) {
+      refresh.value = savedRefresh;
+      refreshOut.value = `${savedRefresh} s`;
+    }
+    refresh.addEventListener('input', (event) => {
+      refreshOut.value = `${event.target.value} s`;
+      try {
+        window.localStorage.setItem('sms-viewer-refresh', event.target.value);
+      } catch (error) {
+        void error;
+      }
+    });
+
+    let selectedContactId = null;
+    const contactHint = $('#contactHint');
+
+    const selectContactRow = (id) => {
+      selectedContactId = id;
+      const contact = CONTACTS[id];
+      $('#contactName').value = contact.name;
+      $('#contactPhone').value = contact.phone;
+      contactHint.textContent = `Editing ${contact.name}. Save changes or remove it.`;
+      renderContacts();
+    };
+
+    contactsList.addEventListener('click', (event) => {
+      const row = event.target.closest('[data-contact-row]');
+      if (row) selectContactRow(row.dataset.contactRow);
+    });
+
+    $('#contactClear').addEventListener('click', () => {
+      selectedContactId = null;
+      $('#contactName').value = '';
+      $('#contactPhone').value = '';
+      contactHint.textContent = 'Select a contact to edit or remove it.';
+      renderContacts();
+    });
+
+    $('#contactSave').addEventListener('click', () => {
+      const name = $('#contactName').value.trim();
+      const phone = $('#contactPhone').value.trim().replace(/\D/g, '');
+      if (!name || !phone) {
+        contactHint.textContent = 'Enter both a name and a phone number.';
+        return;
+      }
+
+      if (selectedContactId && CONTACTS[selectedContactId]) {
+        const contact = CONTACTS[selectedContactId];
+        const oldName = contact.name;
+        contact.name = name;
+        contact.phone = phone;
+        contact.initials = initialsFor(name);
+        contact.color = avatarColorFor(name);
+        Object.keys(conversations).forEach((key) => {
+          conversations[key].forEach((item) => {
+            if (item.sender === oldName) item.sender = name;
+          });
+        });
+        contactHint.textContent = 'Contact updated.';
+        toast('Contact updated');
+      } else {
+        const id = `c-${Date.now()}`;
+        CONTACTS[id] = {
+          id,
+          name,
+          phone,
+          initials: initialsFor(name),
+          color: avatarColorFor(name)
+        };
+        conversations[id] = [];
+        customContacts.add(id);
+        selectedContactId = id;
+        contactHint.textContent = 'Contact added.';
+        toast('Contact added');
+      }
+
+      renderContacts();
+      renderSidebar(state.sideQuery);
+      if (CONTACTS[state.activeContact]) {
+        renderChat(state.activeContact, { scroll: 'preserve' });
+        updateHeader();
+      }
+    });
+
+    $('#contactDelete').addEventListener('click', () => {
+      if (!selectedContactId || !CONTACTS[selectedContactId]) {
+        contactHint.textContent = 'Select a contact to delete.';
+        return;
+      }
+      const id = selectedContactId;
+      delete CONTACTS[id];
+      delete conversations[id];
+      customContacts.delete(id);
+      if (state.activeContact === id) state.activeContact = 'mom';
+      selectedContactId = null;
+      $('#contactName').value = '';
+      $('#contactPhone').value = '';
+      contactHint.textContent = 'Select a contact to edit or remove it.';
+      renderContacts();
+      renderSidebar(state.sideQuery);
+      renderChat(state.activeContact, { scroll: 'bottom' });
+      updateHeader();
+      toast('Contact deleted');
+    });
+
+    $$('.source').forEach((source) => {
+      const tabs = $$('[data-tab]', source);
+      const panels = $$('[data-panel]', source);
+      const activate = (id) => {
+        tabs.forEach((tab) => {
+          const active = tab.dataset.tab === id;
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach((panel) => {
+          const active = panel.dataset.panel === id;
+          panel.hidden = !active;
+          panel.classList.toggle('active', active);
+        });
+      };
+
+      tabs.forEach((tab) => tab.addEventListener('click', () => activate(tab.dataset.tab)));
+
+      const copy = $('[data-copy]', source);
+      if (copy) {
+        copy.addEventListener('click', async () => {
+          const panel = $('.source-panel.active', source);
+          const code = $('code', panel);
+          const ok = await copyText(code ? code.textContent : '');
+          copy.textContent = ok ? 'Copied' : 'Copy failed';
+          copy.classList.toggle('copied', ok);
+          window.setTimeout(() => {
+            copy.textContent = 'Copy';
+            copy.classList.remove('copied');
+          }, 1400);
+        });
+      }
+    });
+
+    const replayBtn = $('#replay');
+    if (replayBtn) {
+      replayBtn.addEventListener('click', () => {
+        const top = evolution.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: top - 1, behavior: 'smooth' });
+        window.setTimeout(() => applyVersion(1, { force: true, animate: true }), 700);
+      });
+    }
+
+    const railEl = $('#rail');
+    if (railEl) {
+      railEl.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-jump]');
+        if (button) jumpTo(Number(button.dataset.jump));
+      });
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+
+    if (window.matchMedia('(max-width: 980px)').matches) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const next = Number(entry.target.dataset.v);
+          if (next !== state.version) applyVersion(next, { animate: true });
+        });
+      }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+      $$('.chapter').forEach((chapter) => observer.observe(chapter));
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeSettings();
+        closeContacts();
+        closeChatSearch();
+        hideContext();
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
+        if ($('#settingsModal:not([hidden])') || $('#contactsModal:not([hidden])')) return;
+        if (state.version >= 5) {
+          event.preventDefault();
+          openChatSearch();
+        } else if (state.version === 4) {
+          event.preventDefault();
+          $('#sideSearch').focus();
+        }
+      }
+      if (event.key === 'Tab') trapFocus(event);
+    });
+
+    if (themeMedia.addEventListener) {
+      themeMedia.addEventListener('change', () => {
+        if (state.theme === 'system') applyTheme('system');
+      });
+    }
+
+    applyVersion(1, { force: true, animate: false });
+  };
+  init();
+})();
+</script>
+</body>
+</html>
