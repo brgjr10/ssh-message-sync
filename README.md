@@ -4,6 +4,9 @@
 | <img width="960" height="660" alt="new_mom" src="https://github.com/user-attachments/assets/451a861e-5922-4fac-8323-5979c4f4d819" /> |
 
 ### V5
+<details open>
+        <summary>Hide</summary>
+        
 - Settings dialog: General (auto-refresh interval, auto-open from notification, show unknown names, log path), Theme (Dark/Light/System, persisted via QSettings), About (dynamic version v5, MIT License)
 - In-chat search: 🔍 button in header or Ctrl+F within a conversation; filters message bubbles, shows match count, jumps to first match; Escape clears
 - Message actions: right-click any message bubble → "Copy message text", "Copy all messages in conversation", "Copy sender"
@@ -12,7 +15,7 @@
 - Contact manager: new `edit <phone> <name>` subcommand (add/edit/remove now complete)
 - Portability: all hardcoded `/home/brgjr10` paths replaced with `$HOME`; sms-notify.sh hardened with `set -euo pipefail`, arg validation, tool checks, newline sanitization, and log retention (12 months, 10 MiB max per log)
 - Packaging: requirements.txt, LICENSE (MIT), updated PyInstaller spec (GUI mode, embedded icon, documented reproducible build), installer installs binary when available
-
+</details>
 
 
 ### V4
