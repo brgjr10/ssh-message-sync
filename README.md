@@ -4,9 +4,43 @@
 | <img width="960" height="660" alt="new_mom" src="https://github.com/user-attachments/assets/451a861e-5922-4fac-8323-5979c4f4d819" /> |
 
 ## Features
-| Desktop Notifications | View Messages | Send Messages | Media Transfers | Contact Assignment | Groupchat Support | Search | Auto-Refresh |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Linux ✅ <br> Windows ❌ <br> MacOS ❌ | Desktop Viewer (PySide6) ✅ | ❌ | ❌ | Manual / vCard Import ✅ | ✅ | Sidebar + in-chat ✅ | 2s Default (Configurable) ✅ | 
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">OS</th>
+      <th align="center">Desktop Notifications</th>
+      <th align="center">View Messages</th>
+      <th align="center">Send Messages</th>
+      <th align="center">Media Transfers</th>
+      <th align="center">Contact Assignment</th>
+      <th align="center">Groupchat Support</th>
+      <th align="center">Search</th>
+      <th align="center">Auto-Refresh</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Linux</td>
+      <td align="center">✅</td>
+      <td align="center" rowspan="3">✅<br>(Desktop Viewer - PySide6)</td>
+      <td align="center" rowspan="3">❌</td>
+      <td align="center" rowspan="3">❌</td>
+      <td align="center" rowspan="3">✅<br>(Manual / vCard Import)</td>
+      <td align="center" rowspan="3">✅</td>
+      <td align="center" rowspan="3">✅<br>(Sidebar + in-chat)</td>
+      <td align="center" rowspan="3">✅<br>(2s Default, Configurable)</td>
+    </tr>
+    <tr>
+      <td>Windows</td>
+      <td align="center" rowspan="2">❌</td>
+    </tr>
+    <tr>
+      <td>MacOS</td>
+    </tr>
+  </tbody>
+</table>
+
 
 ## Changelog 
 
