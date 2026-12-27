@@ -24,8 +24,8 @@
       <td>Linux</td>
       <td align="center">✅</td>
       <td align="center" rowspan="3">✅<br>(Desktop Viewer - PySide6)</td>
-      <td align="center" rowspan="3">❌</td>
-      <td align="center" rowspan="3">❌</td>
+      <td align="center" rowspan="3">❌<br>(Unsupported in iOS)</td>
+      <td align="center" rowspan="3">❌<br>(Pending integration)</td>
       <td align="center" rowspan="3">✅<br>(Manual / vCard Import)</td>
       <td align="center" rowspan="3">✅</td>
       <td align="center" rowspan="3">✅<br>(Sidebar + in-chat)</td>
@@ -33,7 +33,7 @@
     </tr>
     <tr>
       <td>Windows</td>
-      <td align="center" rowspan="2">❌</td>
+      <td align="center" rowspan="2">❌<br>(Unwired)</td>
     </tr>
     <tr>
       <td>MacOS</td>
