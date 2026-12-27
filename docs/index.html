@@ -2537,7 +2537,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
     transition-duration: 0.001ms !important;
   }
 }
-/* ---------- unified top sections ---------- */
+.stage{display:flex;gap:24px;align-items:flex-end;justify-content:center;margin-top:48px;flex-wrap:wrap}
+.phone{flex:0 0 220px;height:420px;background:#0b0d10;border:8px solid #2c2c2e;border-radius:38px;padding:12px;display:flex;flex-direction:column;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.island{width:70px;height:20px;border-radius:20px;background:#1c1c1e;margin:0 auto 12px}
+.who{text-align:center;font-weight:600;padding-bottom:10px;border-bottom:1px solid #2c2c2e;font-size:13px}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding-top:10px;min-height:0}
+.b{background:#262629;border-radius:16px 16px 16px 4px;padding:8px 12px;align-self:flex-start;max-width:85%;font-size:13px;overflow-wrap:anywhere}
+.win{position:relative;flex:1;min-width:280px;height:360px;background:#1c1c1e;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 70px rgba(0,0,0,.4);border:1px solid #3a3a3c}
+.tb{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#2c2c2e}.tb i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.tb i+i{background:#febc2e}.tb i+i+i{background:#28c840}.tb span{margin-left:auto;margin-right:auto;font-weight:600;font-size:12px}
+.body{flex:1;display:flex;min-height:0}.side{width:170px;flex:none;background:#161618;padding:10px}.search{background:#262629;color:#8e8e93;border-radius:8px;padding:6px 10px;margin-bottom:10px;font-size:12px}.row{background:#0a84ff;border-radius:10px;padding:8px 10px;font-size:12px}.chat{flex:1;min-width:0;display:flex;flex-direction:column}.chat .who{text-align:left;padding:12px 14px}.chat .msgs{padding:12px}.note{position:absolute;right:12px;top:52px;width:220px;max-width:80%;background:rgba(60,60,64,.88);backdrop-filter:blur(20px);border-radius:16px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4);overflow-wrap:anywhere;font-size:12px}
+@media(max-width:760px){.stage{flex-direction:column;align-items:center}.win{flex:none;width:100%}.side{display:none}}
+
 .w{max-width:1160px;margin:auto;padding:0 32px}
 section{padding:96px 0}
 .alt{background:var(--bg-2)}
