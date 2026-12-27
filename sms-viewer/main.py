@@ -878,12 +878,19 @@ class iMessageClone(QMainWindow):
         side_layout.setContentsMargins(10, 12, 6, 10)
         side_layout.setSpacing(10)
 
+        search_row = QHBoxLayout()
         search_bar = QLineEdit()
         search_bar.setPlaceholderText("Search")
         search_bar.setClearButtonEnabled(True)
         search_bar.addAction(magnifier_icon(), QLineEdit.ActionPosition.LeadingPosition)
         search_bar.textChanged.connect(self.apply_filter)
-        side_layout.addWidget(search_bar)
+        search_row.addWidget(search_bar, 1)
+        person_btn = QPushButton("\U0001F464")
+        person_btn.setObjectName("HeaderButton")
+        person_btn.setToolTip("Contacts")
+        person_btn.clicked.connect(self.open_contacts)
+        search_row.addWidget(person_btn)
+        side_layout.addLayout(search_row)
         self.search_bar = search_bar
 
         self.contact_list = QListWidget()
@@ -927,16 +934,17 @@ class iMessageClone(QMainWindow):
         title_col.addWidget(self.header_subtitle)
         header_layout.addLayout(title_col, 1)
 
-        self.name_button = QPushButton("Name contact")
-        self.name_button.setObjectName("HeaderButton")
-        self.name_button.clicked.connect(self.name_current_contact)
-        self.name_button.hide()
-        header_layout.addWidget(self.name_button)
+        self.add_button = QPushButton("+")
+        self.add_button.setObjectName("HeaderButton")
+        self.add_button.setToolTip("Add contact")
+        self.add_button.clicked.connect(self.open_contacts)
+        header_layout.addWidget(self.add_button)
 
-        self.contacts_button = QPushButton("Contacts")
-        self.contacts_button.setObjectName("HeaderButton")
-        self.contacts_button.clicked.connect(self.open_contacts)
-        header_layout.addWidget(self.contacts_button)
+        self.options_button = QPushButton("\u2699")
+        self.options_button.setObjectName("HeaderButton")
+        self.options_button.setToolTip("Options")
+        self.options_button.clicked.connect(self.open_contacts)
+        header_layout.addWidget(self.options_button)
 
         chat_layout.addWidget(self.header)
 
