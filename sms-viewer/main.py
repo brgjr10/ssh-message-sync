@@ -4,7 +4,7 @@ import re
 import json
 import glob
 from datetime import datetime, date, timedelta
-from PySide6.QtCore import Qt, QSize, QEvent, QRectF, QPointF, QPropertyAnimation, QEasingCurve, QTimer
+from PySide6.QtCore import Qt, QSize, QEvent, QRectF, QPointF, QPropertyAnimation, QEasingCurve, QTimer, QSettings
 from PySide6.QtGui import (
     QFont, QFontMetrics, QGuiApplication, QIcon, QColor, QPainter, QPen, QPixmap,
     QShortcut, QKeySequence
@@ -12,7 +12,8 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QListWidget, QListWidgetItem, QLabel, QLineEdit, QPushButton, QMessageBox,
-    QScrollArea, QFrame, QSplitter, QSizePolicy, QDialog, QMenu, QStackedWidget, QComboBox
+    QScrollArea, QFrame, QSplitter, QSizePolicy, QDialog, QMenu, QStackedWidget, QComboBox,
+    QSpinBox, QCheckBox, QTabWidget, QDialogButtonBox
 )
 
 LOG_DIR = os.path.expanduser("~/.local/share/sms-notify/logs")
@@ -120,6 +121,176 @@ QToolTip {
     border: none;
     padding: 4px 8px;
 }
+
+QTabWidget::pane { border: 1px solid #2C2C2E; background-color: #1C1C1E; }
+QTabBar::tab {
+    background-color: #232327;
+    color: #A0A0A8;
+    padding: 8px 16px;
+    border: 1px solid #2C2C2E;
+    border-bottom: none;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    min-width: 80px;
+}
+QTabBar::tab:selected { background-color: #1C1C1E; color: #FFFFFF; border-bottom: 1px solid #1C1C1E; }
+QTabBar::tab:hover:!selected { background-color: #2A2A30; }
+QSpinBox {
+    background-color: #232327;
+    border: 1px solid #2E2E33;
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: #FFFFFF;
+    min-width: 60px;
+}
+QSpinBox:focus { border-color: #0A84FF; }
+QSpinBox::up-button, QSpinBox::down-button {
+    width: 16px;
+    border: none;
+    background-color: #2A2A30;
+    border-radius: 4px;
+}
+QCheckBox {
+    color: #FFFFFF;
+    spacing: 8px;
+}
+QCheckBox::indicator {
+    width: 18px;
+    height: 18px;
+    border: 1px solid #2E2E33;
+    border-radius: 4px;
+    background-color: #232327;
+}
+QCheckBox::indicator:checked {
+    background-color: #0A84FF;
+    border-color: #0A84FF;
+}
+QComboBox {
+    background-color: #232327;
+    border: 1px solid #2E2E33;
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: #FFFFFF;
+    min-width: 100px;
+}
+QComboBox:focus { border-color: #0A84FF; }
+QComboBox::drop-down { border: none; width: 20px; }
+QDialogButtonBox QPushButton {
+    background-color: #262629;
+    color: #FFFFFF;
+    border: 1px solid #35353B;
+    border-radius: 8px;
+    padding: 6px 14px;
+    min-width: 70px;
+}
+QDialogButtonBox QPushButton:hover { background-color: #34343A; }
+QDialogButtonBox QPushButton#AccentButton {
+    background-color: #0A84FF;
+    border-color: #0A84FF;
+    font-weight: 600;
+}
+QDialogButtonBox QPushButton#AccentButton:hover { background-color: #2E96FF; }
+"""
+
+
+
+VERSION = "v5"
+
+LIGHT_STYLESHEET = """
+QDialog { background-color: #FFFFFF; color: #000000; }
+QLabel { color: #000000; }
+QLineEdit { background-color: #F5F5F7; color: #000000; border: 1px solid #D1D1D6; border-radius: 9px; padding: 7px 12px; font-size: 13px; }
+QLineEdit:focus { border-color: #0A84FF; }
+QPushButton { background-color: #F5F5F7; color: #000000; border: 1px solid #D1D1D6; border-radius: 9px; padding: 7px 14px; font-size: 13px; }
+QPushButton:hover { background-color: #E5E5EA; }
+QPushButton:pressed { background-color: #0A84FF; color: #FFFFFF; }
+QPushButton#AccentButton { background-color: #0A84FF; color: #FFFFFF; border-color: #0A84FF; font-weight: 600; }
+QPushButton#DangerButton { color: #FF6B5E; }
+QPushButton#HeaderButton { background-color: transparent; border: 1px solid #D1D1D6; border-radius: 8px; padding: 5px 11px; font-size: 12px; }
+QPushButton#HeaderButton:hover { background-color: #E5E5EA; }
+QListWidget#SidebarList { border: none; background-color: transparent; outline: none; }
+QListWidget#SidebarList::item { border-radius: 10px; margin-bottom: 2px; }
+QListWidget#SidebarList::item:selected { background-color: #0A84FF; }
+QListWidget#SidebarList::item:hover:!selected { background-color: #F5F5F7; }
+QListWidget#DialogList { background-color: #F5F5F7; border: 1px solid #D1D1D6; border-radius: 10px; outline: none; }
+QListWidget#DialogList::item { padding: 2px; border-radius: 8px; }
+QListWidget#DialogList::item:selected { background-color: #0A84FF; color: #FFFFFF; }
+QListWidget#DialogList::item:hover:!selected { background-color: #E5E5EA; }
+QScrollArea { border: none; background-color: #FFFFFF; }
+QScrollBar:vertical { background: transparent; width: 8px; margin: 2px; }
+QScrollBar::handle:vertical { background: #D1D1D6; border-radius: 4px; min-height: 28px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
+QMessageBox { background-color: #FFFFFF; color: #000000; }
+
+QTabWidget::pane { border: 1px solid #D1D1D6; background-color: #FFFFFF; }
+QTabBar::tab {
+    background-color: #F5F5F7;
+    color: #7C7C84;
+    padding: 8px 16px;
+    border: 1px solid #D1D1D6;
+    border-bottom: none;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    min-width: 80px;
+}
+QTabBar::tab:selected { background-color: #FFFFFF; color: #000000; border-bottom: 1px solid #FFFFFF; }
+QTabBar::tab:hover:!selected { background-color: #E5E5EA; }
+QSpinBox {
+    background-color: #F5F5F7;
+    border: 1px solid #D1D1D6;
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: #000000;
+    min-width: 60px;
+}
+QSpinBox:focus { border-color: #0A84FF; }
+QSpinBox::up-button, QSpinBox::down-button {
+    width: 16px;
+    border: none;
+    background-color: #E5E5EA;
+    border-radius: 4px;
+}
+QCheckBox {
+    color: #000000;
+    spacing: 8px;
+}
+QCheckBox::indicator {
+    width: 18px;
+    height: 18px;
+    border: 1px solid #D1D1D6;
+    border-radius: 4px;
+    background-color: #F5F5F7;
+}
+QCheckBox::indicator:checked {
+    background-color: #0A84FF;
+    border-color: #0A84FF;
+}
+QComboBox {
+    background-color: #F5F5F7;
+    border: 1px solid #D1D1D6;
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: #000000;
+    min-width: 100px;
+}
+QComboBox:focus { border-color: #0A84FF; }
+QComboBox::drop-down { border: none; width: 20px; }
+QDialogButtonBox QPushButton {
+    background-color: #F5F5F7;
+    color: #000000;
+    border: 1px solid #D1D1D6;
+    border-radius: 8px;
+    padding: 6px 14px;
+    min-width: 70px;
+}
+QDialogButtonBox QPushButton:hover { background-color: #E5E5EA; }
+QDialogButtonBox QPushButton#AccentButton {
+    background-color: #0A84FF;
+    border-color: #0A84FF;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+QDialogButtonBox QPushButton#AccentButton:hover { background-color: #2E96FF; }
 """
 
 
@@ -237,19 +408,23 @@ def load_messages(contacts=None):
         return conversations
     for path in sorted(glob.glob(os.path.join(LOG_DIR, "*.log"))):
         with open(path, "r", encoding="utf-8", errors="replace") as f:
+            current = None
             for line in f:
+                line = line.rstrip("\n")
                 parsed = parse_log_line(line, contacts)
-                if not parsed:
-                    continue
-                key, label, is_group = conversation_info(parsed)
-                conv = conversations.get(key)
-                if conv is None:
-                    conv = {"label": label, "is_group": is_group, "messages": []}
-                    conversations[key] = conv
-                elif is_group and not conv["is_group"]:
-                    conv["is_group"] = True
-                    conv["label"] = label
-                conv["messages"].append(parsed)
+                if parsed is not None:
+                    current = parsed
+                    key, label, is_group = conversation_info(parsed)
+                    conv = conversations.get(key)
+                    if conv is None:
+                        conv = {"label": label, "is_group": is_group, "messages": []}
+                        conversations[key] = conv
+                    elif is_group and not conv["is_group"]:
+                        conv["is_group"] = True
+                        conv["label"] = label
+                    conv["messages"].append(parsed)
+                elif current is not None and line.strip():
+                    current["message"] += "\n" + line.strip()
     for conv in conversations.values():
         conv["messages"].sort(key=lambda m: m["timestamp"])
     return conversations
@@ -375,6 +550,8 @@ class MessageBubble(QFrame):
         super().__init__()
         self.is_me = is_me
         self._text = text
+        self._sender = sender
+        self.copy_all_callback = None
         self._max_width = max_width
         self._hover_callback = hover_callback
         self._highlighted = False
@@ -468,6 +645,21 @@ class MessageBubble(QFrame):
             return
         self._highlighted = highlighted
         self._apply_style(highlighted)
+
+    def contextMenuEvent(self, event):
+        from PySide6.QtWidgets import QApplication
+        menu = QMenu(self)
+        act_copy = menu.addAction("Copy message text")
+        act_all = menu.addAction("Copy all messages in conversation")
+        act_sender = menu.addAction("Copy sender")
+        chosen = menu.exec(event.globalPos())
+        if chosen == act_copy:
+            QApplication.clipboard().setText(self._text)
+        elif chosen == act_all:
+            if callable(self.copy_all_callback):
+                self.copy_all_callback()
+        elif chosen == act_sender:
+            QApplication.clipboard().setText(str(self._sender) if self._sender is not None else "")
 
     def _on_long_hover(self):
         self._set_highlight(True)
@@ -946,7 +1138,36 @@ class iMessageClone(QMainWindow):
         self.options_button.clicked.connect(self.open_settings)
         header_layout.addWidget(self.options_button)
 
+        self.search_btn = QPushButton("\U0001F50D")  # magnifying glass 🔍
+        self.search_btn.setObjectName("HeaderButton")
+        self.search_btn.setToolTip("Search messages")
+        self.search_btn.clicked.connect(self._toggle_chat_search)
+        header_layout.addWidget(self.search_btn)
+
         chat_layout.addWidget(self.header)
+
+        self.chat_search_container = QWidget()
+        self.chat_search_container.setMaximumHeight(0)  # collapsible
+        cs_layout = QHBoxLayout(self.chat_search_container)
+        cs_layout.setContentsMargins(12, 6, 12, 6)
+        cs_layout.setSpacing(8)
+        self.chat_search = QLineEdit()
+        self.chat_search.setPlaceholderText("Search messages")
+        self.chat_search.setClearButtonEnabled(True)
+        self.chat_search.addAction(magnifier_icon(), QLineEdit.ActionPosition.LeadingPosition)
+        self.chat_search.textChanged.connect(self._on_chat_search_changed)
+        cs_layout.addWidget(self.chat_search, 1)
+        self.chat_count = QLabel("")
+        self.chat_count.setStyleSheet("color: #98989F; font-size: 11px;")
+        cs_layout.addWidget(self.chat_count)
+        chat_close = QPushButton("✕")
+        chat_close.setFixedSize(24, 24)
+        chat_close.setObjectName("HeaderButton")
+        chat_close.setToolTip("Close search")
+        chat_close.clicked.connect(self._clear_chat_search)
+        cs_layout.addWidget(chat_close)
+        self.chat_search_container.hide()
+        chat_layout.addWidget(self.chat_search_container)
 
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
@@ -1004,6 +1225,10 @@ class iMessageClone(QMainWindow):
         search_esc.setContext(Qt.ShortcutContext.WidgetShortcut)
         search_esc.activated.connect(self._clear_search)
 
+        esc_global = QShortcut(QKeySequence("Escape"), self)
+        esc_global.setContext(Qt.ShortcutContext.WindowShortcut)
+        esc_global.activated.connect(self._on_global_escape)
+
         self.populate_sidebar(select_first=True)
 
         if self.initial_contact:
@@ -1046,12 +1271,72 @@ class iMessageClone(QMainWindow):
         return pm
 
     def _focus_search(self):
-        self.search_bar.setFocus()
-        self.search_bar.selectAll()
+        if self.current_contact is not None and self.chat_search_container.isVisible():
+            self.chat_search.setFocus()
+            self.chat_search.selectAll()
+        elif self.current_contact is not None:
+            self._toggle_chat_search()
+        else:
+            self.search_bar.setFocus()
+            self.search_bar.selectAll()
 
     def _clear_search(self):
         self.search_bar.clear()
         self.search_bar.clearFocus()
+
+    def _on_global_escape(self):
+        if self.current_contact is not None and self.chat_search_container.isVisible():
+            self._clear_chat_search()
+        else:
+            self.search_bar.clear()
+            self.search_bar.clearFocus()
+
+    def _toggle_chat_search(self):
+        if self.current_contact is None:
+            return
+        visible = not self.chat_search_container.isVisible()
+        self.chat_search_container.setVisible(visible)
+        if visible:
+            self.chat_search_container.setMaximumHeight(16777215)
+            self.chat_search.setFocus()
+            self.chat_search.selectAll()
+            self._on_chat_search_changed(self.chat_search.text())
+        else:
+            self.chat_search_container.setMaximumHeight(0)
+            self._restore_all_bubbles()
+
+    def _clear_chat_search(self):
+        self.chat_search.clear()
+        self.chat_search_container.hide()
+        self._restore_all_bubbles()
+
+    def _on_chat_search_changed(self, text):
+        query = text.strip().lower()
+        self.chat_count.setText("")
+        if not query:
+            self._restore_all_bubbles()
+            return
+        matches = 0
+        first_match = None
+        for bubble in self._bubbles:
+            txt = getattr(bubble, "_text", "")
+            if query in txt.lower():
+                bubble.setVisible(True)
+                bubble.setStyleSheet("QFrame { background-color: rgba(10, 132, 255, 0.18); border-radius: 10px; }")
+                matches += 1
+                if first_match is None:
+                    first_match = bubble
+            else:
+                bubble.setVisible(False)
+                bubble.setStyleSheet("")
+        self.chat_count.setText(f"{matches} match{'es' if matches != 1 else ''}")
+        if first_match is not None:
+            QTimer.singleShot(50, lambda: self.scroll_bubble_into_view(first_match, 150))
+
+    def _restore_all_bubbles(self):
+        for bubble in self._bubbles:
+            bubble.setVisible(True)
+            bubble.setStyleSheet("")
 
     def _number_for_name(self, name):
         for number, contact_name in self.contacts.items():
@@ -1252,6 +1537,10 @@ class iMessageClone(QMainWindow):
         self._update_header(conv)
         if switching:
             self._follow = True
+        ratio = None
+        if not self._follow:
+            bar = self.scroll.verticalScrollBar()
+            ratio = bar.value() / max(bar.maximum(), 1)
         self.scroll_down_button.hide()
         self.clear_messages()
         msgs = conv["messages"]
@@ -1284,6 +1573,10 @@ class iMessageClone(QMainWindow):
             )
             prev = msg
         self._sync_empty_state()
+        if (not switching) and (not self._follow) and ratio is not None:
+            bar = self.scroll.verticalScrollBar()
+            new_max = bar.maximum()
+            bar.setValue(int(ratio * new_max))
         should_scroll = switching or self._follow
         if should_scroll:
             timer = QTimer(self)
@@ -1334,8 +1627,18 @@ class iMessageClone(QMainWindow):
             max_width=self._bubble_max_width(),
             hover_callback=self.scroll_bubble_into_view,
         )
+        bubble.copy_all_callback = lambda: self._copy_all_conversation()
         self._bubbles.append(bubble)
         self.msg_layout.addWidget(bubble)
+
+    def _copy_all_conversation(self):
+        from PySide6.QtWidgets import QApplication
+        conv = self.conversations.get(self.current_contact) if hasattr(self, "conversations") else None
+        msgs = conv["messages"] if conv else []
+        lines = []
+        for m in msgs:
+            lines.append(f"[{m.get('timestamp')}] {m.get('sender')}: {m.get('message')}")
+        QApplication.clipboard().setText("\n".join(lines))
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -1427,45 +1730,97 @@ class iMessageClone(QMainWindow):
 
     def open_settings(self):
         dialog = QDialog(self)
+        dialog.setStyleSheet("QDialog { background-color: #1C1C1E; color: #FFFFFF; } QLabel { color: #FFFFFF; }")
         dialog.setWindowTitle("Settings")
-        dialog.resize(520, 360)
-        dialog.setStyleSheet("QDialog { background-color: #1C1C1E; color: #FFFFFF; } QListWidget { background-color: #161618; color: #FFFFFF; border: none; }")
-        outer = QHBoxLayout(dialog)
-        cat_list = QListWidget()
-        cat_list.setFixedWidth(160)
-        outer.addWidget(cat_list)
-        pages = QStackedWidget()
-        outer.addWidget(pages, 1)
+        dialog.resize(520, 400)
+        settings = QSettings("sms-viewer", "sms-viewer")
+        outer = QVBoxLayout(dialog)
+        tabs = QTabWidget()
+        outer.addWidget(tabs, 1)
+
+        # General
         general = QWidget()
         gl = QVBoxLayout(general)
-        gl.addWidget(QLabel("General settings"))
-        pages.addWidget(general)
+        gl.addWidget(QLabel("Auto-refresh interval:"))
+        spin = QSpinBox()
+        spin.setRange(1, 300)
+        spin.setSuffix(" s")
+        spin.setValue(settings.value("refresh_interval", 2, type=int))
+        gl.addWidget(spin)
+        cb_auto = QCheckBox("Open conversation from desktop notification click")
+        cb_auto.setChecked(settings.value("auto_open", True, type=bool))
+        gl.addWidget(cb_auto)
+        cb_show = QCheckBox("Show unknown sender names as clickable in header")
+        cb_show.setChecked(settings.value("show_unknown", True, type=bool))
+        gl.addWidget(cb_show)
+        gl.addWidget(QLabel(f"Log directory: {LOG_DIR}"))
+        tabs.addTab(general, "General")
+
+        # Theme
         theme = QWidget()
         tl = QVBoxLayout(theme)
+        tl.addWidget(QLabel("Application theme:"))
         theme_combo = QComboBox()
         theme_combo.addItems(["Dark", "Light", "System"])
-        tl.addWidget(QLabel("Theme"))
+        theme_combo.setCurrentText(settings.value("theme", "Dark"))
         tl.addWidget(theme_combo)
         def apply_theme(t):
             app = QApplication.instance()
             if t == "Light":
-                app.setStyleSheet("QWidget { background-color: #FFFFFF; color: #000000; }")
+                app.setStyleSheet(LIGHT_STYLESHEET)
+            elif t == "Dark":
+                app.setStyleSheet(APP_STYLESHEET)
             else:
-                app.setStyleSheet("")
+                try:
+                    scheme = QGuiApplication.styleHints().colorScheme()
+                    if scheme == Qt.ColorScheme.Dark:
+                        app.setStyleSheet(APP_STYLESHEET)
+                    else:
+                        app.setStyleSheet(LIGHT_STYLESHEET)
+                except Exception:
+                    app.setStyleSheet(APP_STYLESHEET)
+        apply_theme(theme_combo.currentText())
         theme_combo.currentTextChanged.connect(apply_theme)
-        pages.addWidget(theme)
+        tabs.addTab(theme, "Theme")
 
+        # About
         about = QWidget()
         al = QVBoxLayout(about)
-        al.addWidget(QLabel("SMS Viewer"))
-        al.addWidget(QLabel("Version: v5"))
-        al.addWidget(QLabel("A Qt-based SMS viewer."))
-        pages.addWidget(about)
+        al.setSpacing(10)
 
-        for name in ("General", "Theme", "About"):
-            cat_list.addItem(name)
-        cat_list.currentRowChanged.connect(pages.setCurrentIndex)
-        cat_list.setCurrentRow(0)
+        bold = QLabel("SMS Viewer")
+        f = bold.font(); f.setBold(True); f.setPointSize(17); bold.setFont(f)
+        al.addWidget(bold)
+
+        al.addWidget(QLabel(f"Version: {VERSION}"))
+        al.addWidget(QLabel("SMS app that receives messages over SSH, posts them to a dated log file, and displays them in a desktop viewer."))
+        al.addSpacing(6)
+
+        repo = QLabel('<a href="https://github.com/brgjr10/ssh-message-sync">github.com/brgjr10/ssh-message-sync</a>')
+        repo.setOpenExternalLinks(True)
+        repo.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        al.addWidget(repo)
+
+        al.addWidget(QLabel("Receive-only · No cloud · Plaintext logs · MIT License"))
+        al.addStretch(1)
+        tabs.addTab(about, "About")
+
+        btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        close_btn = btns.button(QDialogButtonBox.StandardButton.Close)
+        close_btn.setObjectName("AccentButton")
+        outer.addWidget(btns)
+
+        def on_close():
+            settings.setValue("refresh_interval", spin.value())
+            settings.setValue("auto_open", cb_auto.isChecked())
+            settings.setValue("show_unknown", cb_show.isChecked())
+            settings.setValue("theme", theme_combo.currentText())
+            self.refresh_timer.setInterval(spin.value() * 1000)
+            dialog.accept()
+
+        spin.valueChanged.connect(lambda v: self.refresh_timer.setInterval(v * 1000))
+        btns.rejected.connect(on_close)
+        close_btn.clicked.connect(on_close)
         dialog.exec()
 
     def open_contacts(self, initial_phone=None):

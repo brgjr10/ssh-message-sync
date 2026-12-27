@@ -11,18 +11,24 @@ ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
 
 mkdir -p "$INSTALL_DIR" "$DESKTOP_DIR" "$ICON_DIR"
 
-# Copy launcher wrapper (runs PySide6 source as sms-viewer)
+# Install the launcher (decides binary vs source at runtime)
 cp sms-viewer "$INSTALL_DIR/sms-viewer"
 chmod +x "$INSTALL_DIR/sms-viewer"
 
-# Copy source (run from source with: python3 sms-viewer-source)
+# Install the built binary if present (built via: pyinstaller sms-viewer.spec --name sms-viewer.bin --distpath sms-viewer-dist)
+if [[ -f sms-viewer-dist/sms-viewer.bin ]]; then
+    cp sms-viewer-dist/sms-viewer.bin "$INSTALL_DIR/sms-viewer.bin"
+    chmod +x "$INSTALL_DIR/sms-viewer.bin"
+fi
+
+# Always install source fallback
 cp ../sms-viewer/main.py "$INSTALL_DIR/sms-viewer-source"
 chmod +x "$INSTALL_DIR/sms-viewer-source"
 
-# Copy desktop file (points at the PySide6 source via sms-viewer wrapper)
+# Copy desktop file (Exec rewritten to the launcher)
 sed "s|Exec=sms-viewer|Exec=$INSTALL_DIR/sms-viewer|" sms-viewer.desktop > "$DESKTOP_DIR/sms-viewer.desktop"
 
-# Copy iMessage-style icon
+# Copy icon svg
 cp sms-viewer.svg "$ICON_DIR/sms-viewer.svg"
 
 # Update desktop database
@@ -33,6 +39,5 @@ gtk-update-icon-cache "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
 chmod +x "$DESKTOP_DIR/sms-viewer.desktop"
 gio set "$DESKTOP_DIR/sms-viewer.desktop" metadata::trusted true 2>/dev/null || true
 
-echo "SMS Viewer installed!"
+echo "Installed!"
 echo "Run 'sms-viewer' from terminal or find it in your application menu."
-echo "Run from source: python3 sms-viewer-source"

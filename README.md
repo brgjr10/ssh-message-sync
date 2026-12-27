@@ -19,6 +19,16 @@ displays them in a desktop viewer.
 | <img width="520" height="400" alt="new_unknown_dialog" src="https://github.com/user-attachments/assets/d218df44-5662-4cb0-a7c7-44ee8d301e3f" /> | <img width="960" height="660" alt="new_search" src="https://github.com/user-attachments/assets/b0717510-f87a-4615-acad-0011eb6ed0e8" /> |
 
 
+### V5
+- Settings dialog: General (auto-refresh interval, auto-open from notification, show unknown names, log path), Theme (Dark/Light/System, persisted via QSettings), About (dynamic version v5, MIT License)
+- In-chat search: 🔍 button in header or Ctrl+F within a conversation; filters message bubbles, shows match count, jumps to first match; Escape clears
+- Message actions: right-click any message bubble → "Copy message text", "Copy all messages in conversation", "Copy sender"
+- Multi-line messages: continuation lines in logs are now preserved and rendered as part of their message (previously silently dropped)
+- Scroll preservation: when you scroll up to read history, refreshing won't jump your position
+- Contact manager: new `edit <phone> <name>` subcommand (add/edit/remove now complete)
+- Portability: all hardcoded `/home/brgjr10` paths replaced with `$HOME`; sms-notify.sh hardened with `set -euo pipefail`, arg validation, tool checks, newline sanitization, and log retention (12 months, 10 MiB max per log)
+- Packaging: requirements.txt, LICENSE (MIT), updated PyInstaller spec (GUI mode, embedded icon, documented reproducible build), installer installs binary when available
+
 ### V3
 <details>
     <summary>View</summary>
@@ -59,7 +69,7 @@ Groupchat support added.
 - `sms-viewer-dist/` — Built viewer distribution:
   - `sms-viewer.bin` — packaged PyInstaller binary
   - `sms-viewer` — launcher shell script
-  - `install.sh` — installs the binary, launcher, desktop entry, and icon
+  - `install.sh` — installs the binary when built, otherwise falls back to source, plus the launcher, desktop entry, and icon
 - `sms-viewer.desktop` — application menu entry
 
 ## Setup SSH
@@ -69,7 +79,7 @@ Groupchat support added.
 | <img width="1632" height="2112" alt="IMG_6329" src="https://github.com/user-attachments/assets/7e7434e7-f495-4bd6-8094-90f1d25fe67e" /> | <img width="1632" height="2112" alt="IMG_6330" src="https://github.com/user-attachments/assets/0fd41323-0a22-402f-9b05-0504a9600156" /> |
 
 Point your SSH/SMS forwarding at `sms-notify.sh`, passing the Base64-encoded
-sender and message as the first two arguments:
+sender, recipients, and content as the first three arguments:
 
 ```
 ./sms-notify.sh "<base64 sender>" "<base64 recipients>" "<base64 content>"

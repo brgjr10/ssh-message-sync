@@ -1,11 +1,15 @@
 # -*- mode: python ; coding: utf-8 -*-
+#
+# Reproducible build command:
+#   pyinstaller sms-viewer.spec --name sms-viewer.bin --distpath sms-viewer-dist
+# Outputs the tracked artifact path: sms-viewer-dist/sms-viewer.bin
 
 
 a = Analysis(
     ['sms-viewer/main.py'],
     pathex=[],
     binaries=[],
-    datas=[],
+    datas=[('sms-viewer-dist/sms-viewer.svg', '.')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -26,13 +30,14 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,
     upx_exclude=[],
     runtime_tmpdir=None,
-    console=True,
+    console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon='sms-viewer-dist/sms-viewer.svg',
 )
