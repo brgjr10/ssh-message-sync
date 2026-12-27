@@ -510,30 +510,9 @@ class BounceScrollArea(QScrollArea):
         self._position_floating()
 
     def wheelEvent(self, event):
-        bar = self.verticalScrollBar()
-        delta = event.angleDelta().y()
-        if not self._bouncing and bar.maximum() > 0:
-            at_top = bar.value() <= 0
-            at_bottom = bar.value() >= bar.maximum()
-            if (at_top and delta < 0) or (at_bottom and delta > 0):
-                self._start_bounce(at_top)
-                event.accept()
-                return
         super().wheelEvent(event)
 
     def keyPressEvent(self, event):
-        bar = self.verticalScrollBar()
-        if not self._bouncing and bar.maximum() > 0:
-            at_top = bar.value() <= 0
-            at_bottom = bar.value() >= bar.maximum()
-            if at_top and event.key() in (Qt.Key.Key_Up, Qt.Key.Key_PageUp, Qt.Key.Key_Home):
-                self._start_bounce(True)
-                event.accept()
-                return
-            if at_bottom and event.key() in (Qt.Key.Key_Down, Qt.Key.Key_PageDown, Qt.Key.Key_End):
-                self._start_bounce(False)
-                event.accept()
-                return
         super().keyPressEvent(event)
 
     def _start_bounce(self, at_top):
@@ -1116,7 +1095,8 @@ class iMessageClone(QMainWindow):
     def populate_sidebar(self, keep_key=None, keep_label=None, select_first=False):
         self.contact_list.blockSignals(True)
         self.contact_list.clear()
-        for key, conv in self.conversations.items():
+        ordered = sorted(self.conversations.items(), key=lambda kv: kv[1]["messages"][-1]["timestamp"] if kv[1]["messages"] else datetime.min)
+        for key, conv in ordered:
             messages = conv["messages"]
             last = messages[-1]
             preview = " ".join(last["message"].splitlines())
