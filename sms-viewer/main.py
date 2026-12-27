@@ -1443,15 +1443,25 @@ class iMessageClone(QMainWindow):
         theme = QWidget()
         tl = QVBoxLayout(theme)
         theme_combo = QComboBox()
-        theme_combo.addItems(["Dark", "Light"])
+        theme_combo.addItems(["Dark", "Light", "System"])
         tl.addWidget(QLabel("Theme"))
         tl.addWidget(theme_combo)
-        theme_combo.currentTextChanged.connect(lambda t: QApplication.instance().setStyleSheet("" if t=="Dark" else "QWidget { background-color: #FFFFFF; color: #000000; }"))
+        def apply_theme(t):
+            app = QApplication.instance()
+            if t == "Light":
+                app.setStyleSheet("QWidget { background-color: #FFFFFF; color: #000000; }")
+            else:
+                app.setStyleSheet("")
+        theme_combo.currentTextChanged.connect(apply_theme)
         pages.addWidget(theme)
+
         about = QWidget()
         al = QVBoxLayout(about)
         al.addWidget(QLabel("SMS Viewer"))
+        al.addWidget(QLabel("Version: v5"))
+        al.addWidget(QLabel("A Qt-based SMS viewer."))
         pages.addWidget(about)
+
         for name in ("General", "Theme", "About"):
             cat_list.addItem(name)
         cat_list.currentRowChanged.connect(pages.setCurrentIndex)
