@@ -3,6 +3,8 @@
 | SMS app that receives messages over SSH, posts them to a dated log file, and displays them in a desktop viewer. |
 | <img width="960" height="660" alt="new_mom" src="https://github.com/user-attachments/assets/451a861e-5922-4fac-8323-5979c4f4d819" /> |
 
+## Changelog 
+
 ### V5
 <details open>
         <summary>Hide</summary>
@@ -16,7 +18,6 @@
 - Portability: all hardcoded `/home/brgjr10` paths replaced with `$HOME`; sms-notify.sh hardened with `set -euo pipefail`, arg validation, tool checks, newline sanitization, and log retention (12 months, 10 MiB max per log)
 - Packaging: requirements.txt, LICENSE (MIT), updated PyInstaller spec (GUI mode, embedded icon, documented reproducible build), installer installs binary when available
 </details>
-
 
 ### V4
 <details>
@@ -41,9 +42,6 @@
 - Auto-refresh: viewer polls the log every 2 s and picks up new messages without reopening.
 - Smooth scrolling: scroll-to-bottom on new messages/chat switch, long-hover message highlight with smooth scroll-into-view, and rubber-band bounce at scroll edges.
 </details>
-
-
-
 
 ### V3
 <details>
@@ -88,6 +86,14 @@ Groupchat support added.
   - `install.sh` — installs the binary when built, otherwise falls back to source, plus the launcher, desktop entry, and icon
 - `sms-viewer.desktop` — application menu entry
 
+## Platform Support
+
+| Component | Linux | macOS | Windows |
+| :--- | :---: | :---: | :---: |
+| **Desktop Viewer (`sms-viewer/main.py`)** | Native (Prebuilt `.bin` or Python) | Native (Python / PySide6) | Native (Python / PySide6) |
+| **SSH Receiver (`sms-notify.sh`)** | Native | Native (Bash) | WSL / Git Bash + OpenSSH |
+| **Desktop Notifications & App Menu** | Native (`notify-send` + `.desktop`) | Manual / Terminal | Manual / Terminal |
+
 ## Setup SSH
 
 | Receiver |  Sender |
@@ -105,23 +111,22 @@ sender, recipients, and content as the first three arguments:
 | :---: | :---: |
 | <img width="660" height="1434" alt="IMG_6349" src="https://github.com/user-attachments/assets/fba1cb31-a4ad-49d7-887a-627028025920" /> | <img width="660" height="1434" alt="IMG_6350" src="https://github.com/user-attachments/assets/1893e74c-17c1-46ed-b179-a3db4f675740" /> |
 
-
 ## Install the viewer
 
+### Linux (Recommended: Prebuilt Binary & App Menu)
 From the repo directory:
-
-```
+```bash
 ./sms-viewer-dist/install.sh
 ```
+Then launch `sms-viewer` from your terminal or application menu.
 
-Then run `sms-viewer` from your terminal or application menu.
-
-## Run from source
-
-```
-pip install PySide6
+### Windows, macOS, & Linux (Run from Source)
+The PySide6 desktop viewer works cross-platform anywhere Python 3 is installed:
+```bash
+pip install -r requirements.txt
 python sms-viewer/main.py
 ```
+> **Note for macOS & Windows:** `sms-viewer-dist/sms-viewer.bin` is compiled for Linux. To run the SSH receiver (`sms-notify.sh`) on Windows, enable Windows OpenSSH Server and point your iOS Shortcut to run the script through WSL or Git Bash.
 
 ## Rebuild the binary
 
@@ -146,7 +151,7 @@ phone-number → name map:
 ```
 
 ### Import contacts from iCloud
-
+<details>
 On iCloud.com:
 
 1. Go to **icloud.com/contacts** and sign in.
@@ -198,3 +203,4 @@ cp contacts.json ~/.config/sms-notify/contacts.json
 Phone numbers are normalized the same way in `sms-notify.sh` (digits only,
 leading `1` stripped), so a contact saved as `+1 (555) 123-4567` matches an
 incoming `5551234567`.
+</details>
