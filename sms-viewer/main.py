@@ -1429,6 +1429,7 @@ class iMessageClone(QMainWindow):
         dialog = QDialog(self)
         dialog.setWindowTitle("Settings")
         dialog.resize(520, 360)
+        dialog.setStyleSheet("QDialog { background-color: #1C1C1E; color: #FFFFFF; } QListWidget { background-color: #161618; color: #FFFFFF; border: none; }")
         outer = QHBoxLayout(dialog)
         cat_list = QListWidget()
         cat_list.setFixedWidth(160)
