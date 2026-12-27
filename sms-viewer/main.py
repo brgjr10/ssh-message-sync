@@ -1294,8 +1294,7 @@ class iMessageClone(QMainWindow):
 
     def _update_header_buttons(self):
         numeric = bool(self.current_contact and self.current_contact.isdigit())
-        self.name_button.setVisible(numeric and self.current_contact not in self.contacts)
-        self.contacts_button.setVisible(True)
+        self.add_button.setVisible(numeric and self.current_contact not in self.contacts)
 
     def clear_messages(self):
         self._bubbles = []
