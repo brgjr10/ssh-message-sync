@@ -943,7 +943,9 @@ class iMessageClone(QMainWindow):
         self.options_button = QPushButton("\u2699")
         self.options_button.setObjectName("HeaderButton")
         self.options_button.setToolTip("Options")
-        self.options_button.clicked.connect(self.open_contacts)
+        menu = QMenu(self)
+        menu.addAction("Contacts", self.open_contacts)
+        self.options_button.setMenu(menu)
         header_layout.addWidget(self.options_button)
 
         chat_layout.addWidget(self.header)
