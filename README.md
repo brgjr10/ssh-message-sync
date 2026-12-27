@@ -4,6 +4,16 @@
 SMS app that receives messages over SSH, posts them to a dated log file, and
 displays them in a desktop viewer.
 
+### V5
+- Settings dialog: General (auto-refresh interval, auto-open from notification, show unknown names, log path), Theme (Dark/Light/System, persisted via QSettings), About (dynamic version v5, MIT License)
+- In-chat search: 🔍 button in header or Ctrl+F within a conversation; filters message bubbles, shows match count, jumps to first match; Escape clears
+- Message actions: right-click any message bubble → "Copy message text", "Copy all messages in conversation", "Copy sender"
+- Multi-line messages: continuation lines in logs are now preserved and rendered as part of their message (previously silently dropped)
+- Scroll preservation: when you scroll up to read history, refreshing won't jump your position
+- Contact manager: new `edit <phone> <name>` subcommand (add/edit/remove now complete)
+- Portability: all hardcoded `/home/brgjr10` paths replaced with `$HOME`; sms-notify.sh hardened with `set -euo pipefail`, arg validation, tool checks, newline sanitization, and log retention (12 months, 10 MiB max per log)
+- Packaging: requirements.txt, LICENSE (MIT), updated PyInstaller spec (GUI mode, embedded icon, documented reproducible build), installer installs binary when available
+
 ### V4
 - Viewer search bar filters the sidebar by contact name/number or message text, and re-applies on refresh.
 - In-app contact manager: add/edit/remove contacts, plus “Name contact” for unknown numeric senders, backed by `~/.config/sms-notify/contacts.json` with atomic writes. Viewer resolves stored numbers to names on load so existing chats relabel.
@@ -17,17 +27,6 @@ displays them in a desktop viewer.
 | Unknown Number Dialog | Search |
 | :---: | :---: |
 | <img width="520" height="400" alt="new_unknown_dialog" src="https://github.com/user-attachments/assets/d218df44-5662-4cb0-a7c7-44ee8d301e3f" /> | <img width="960" height="660" alt="new_search" src="https://github.com/user-attachments/assets/b0717510-f87a-4615-acad-0011eb6ed0e8" /> |
-
-
-### V5
-- Settings dialog: General (auto-refresh interval, auto-open from notification, show unknown names, log path), Theme (Dark/Light/System, persisted via QSettings), About (dynamic version v5, MIT License)
-- In-chat search: 🔍 button in header or Ctrl+F within a conversation; filters message bubbles, shows match count, jumps to first match; Escape clears
-- Message actions: right-click any message bubble → "Copy message text", "Copy all messages in conversation", "Copy sender"
-- Multi-line messages: continuation lines in logs are now preserved and rendered as part of their message (previously silently dropped)
-- Scroll preservation: when you scroll up to read history, refreshing won't jump your position
-- Contact manager: new `edit <phone> <name>` subcommand (add/edit/remove now complete)
-- Portability: all hardcoded `/home/brgjr10` paths replaced with `$HOME`; sms-notify.sh hardened with `set -euo pipefail`, arg validation, tool checks, newline sanitization, and log retention (12 months, 10 MiB max per log)
-- Packaging: requirements.txt, LICENSE (MIT), updated PyInstaller spec (GUI mode, embedded icon, documented reproducible build), installer installs binary when available
 
 ### V3
 <details>
