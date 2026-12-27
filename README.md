@@ -6,7 +6,7 @@
 ## Features
 | Notifications | View Messages | Send Messages | Media Transfers | Contact Assignment | Groupchat Support | Search | Auto-Refresh |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Instant ✅ | Desktop Viewer (PySide6) ✅ | ❌ | ❌ | Manual / vCard Import ✅ | ✅ | Sidebar + in-chat ✅ | 2s Default (Configurable) ✅ | 
+| Instant (Linux Native) ✅ | Desktop Viewer (PySide6) ✅ | ❌ | ❌ | Manual / vCard Import ✅ | ✅ | Sidebar + in-chat ✅ | 2s Default (Configurable) ✅ | 
 
 ## Changelog 
 
