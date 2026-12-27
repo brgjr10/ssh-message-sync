@@ -1,8 +1,7 @@
-# ssh-message-sync
-<img width="120" height="140" alt="image" src="https://github.com/user-attachments/assets/d32eac6e-7b00-4eee-9009-2381c1dd9c36" />
-
-SMS app that receives messages over SSH, posts them to a dated log file, and
-displays them in a desktop viewer.
+| <img width="120" height="140" alt="image" src="https://github.com/user-attachments/assets/d32eac6e-7b00-4eee-9009-2381c1dd9c36" /> |
+| :---: |
+| SMS app that receives messages over SSH, posts them to a dated log file, and displays them in a desktop viewer. |
+| <img width="960" height="660" alt="new_mom" src="https://github.com/user-attachments/assets/451a861e-5922-4fac-8323-5979c4f4d819" /> |
 
 ### V5
 - Settings dialog: General (auto-refresh interval, auto-open from notification, show unknown names, log path), Theme (Dark/Light/System, persisted via QSettings), About (dynamic version v5, MIT License)
@@ -14,19 +13,34 @@ displays them in a desktop viewer.
 - Portability: all hardcoded `/home/brgjr10` paths replaced with `$HOME`; sms-notify.sh hardened with `set -euo pipefail`, arg validation, tool checks, newline sanitization, and log retention (12 months, 10 MiB max per log)
 - Packaging: requirements.txt, LICENSE (MIT), updated PyInstaller spec (GUI mode, embedded icon, documented reproducible build), installer installs binary when available
 
-### V4
-- Viewer search bar filters the sidebar by contact name/number or message text, and re-applies on refresh.
-- In-app contact manager: add/edit/remove contacts, plus “Name contact” for unknown numeric senders, backed by `~/.config/sms-notify/contacts.json` with atomic writes. Viewer resolves stored numbers to names on load so existing chats relabel.
-- Auto-refresh: viewer polls the log every 2 s and picks up new messages without reopening.
-- Smooth scrolling: scroll-to-bottom on new messages/chat switch, long-hover message highlight with smooth scroll-into-view, and rubber-band bounce at scroll edges.
 
+
+### V4
+<details>
+        <summary>View</summary>
+    
 | Enhanced UI Look | Groupchats |
 | :---: | :---: |
 | <img width="960" height="660" alt="new_mom" src="https://github.com/user-attachments/assets/451a861e-5922-4fac-8323-5979c4f4d819" /> | <img width="960" height="660" alt="new_group" src="https://github.com/user-attachments/assets/edca9363-35b8-459d-ae52-fbd7e6896d8c" /> |
 
-| Unknown Number Dialog | Search |
-| :---: | :---: |
-| <img width="520" height="400" alt="new_unknown_dialog" src="https://github.com/user-attachments/assets/d218df44-5662-4cb0-a7c7-44ee8d301e3f" /> | <img width="960" height="660" alt="new_search" src="https://github.com/user-attachments/assets/b0717510-f87a-4615-acad-0011eb6ed0e8" /> |
+- Viewer search bar filters the sidebar by contact name/number or message text, and re-applies on refresh.
+
+| Search |
+| :---: |
+| <img width="480" height="330" alt="new_search" src="https://github.com/user-attachments/assets/b0717510-f87a-4615-acad-0011eb6ed0e8" /> |
+
+- In-app contact manager: add/edit/remove contacts, plus “Name contact” for unknown numeric senders, backed by `~/.config/sms-notify/contacts.json` with atomic writes. Viewer resolves stored numbers to names on load so existing chats relabel.
+
+| Unknown Number Dialog |
+| :---: |
+| <img width="520" height="400" alt="new_unknown_dialog" src="https://github.com/user-attachments/assets/d218df44-5662-4cb0-a7c7-44ee8d301e3f" /> |
+
+- Auto-refresh: viewer polls the log every 2 s and picks up new messages without reopening.
+- Smooth scrolling: scroll-to-bottom on new messages/chat switch, long-hover message highlight with smooth scroll-into-view, and rubber-band bounce at scroll edges.
+</details>
+
+
+
 
 ### V3
 <details>
